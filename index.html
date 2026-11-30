@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e131b">
+<title>Meu Violino</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Cor de destaque: troque --pri (claro) e --pri do escuro. O resto é neutro. */
+:root{--bg:#fff;--soft:#f3f6fa;--ink:#111827;--muted:#6b7280;--faint:#9aa3af;--line:#e8edf3;--pri:#b5651d;--pri-soft:color-mix(in srgb,var(--pri) 12%,#fff);--on-pri:#fff;--ok:#1f7a4d;--warn:#a15c07;--danger:#c0362c}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e131b;--soft:#18202c;--ink:#e8edf5;--muted:#9aa6b8;--faint:#6b778a;--line:#222b39;--pri:#e0a060;--pri-soft:color-mix(in srgb,var(--pri) 18%,#0e131b);--on-pri:#0a1222;--ok:#5fd39a;--warn:#f0b45a;--danger:#ff8a80}}
+:root[data-theme=dark]{--bg:#0e131b;--soft:#18202c;--ink:#e8edf5;--muted:#9aa6b8;--faint:#6b778a;--line:#222b39;--pri:#e0a060;--pri-soft:color-mix(in srgb,var(--pri) 18%,#0e131b);--on-pri:#0a1222;--ok:#5fd39a;--warn:#f0b45a;--danger:#ff8a80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif}
+body.travado{overflow:hidden}
+[hidden]{display:none!important}
+.cap::first-letter{text-transform:uppercase}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3,h4,p{margin:0}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.serif{font-family:Lora,Georgia,serif}
+.topo{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:4px;padding:calc(12px + env(safe-area-inset-top)) 12px 10px 16px}
+.topo h1{flex:1;font-size:21px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
+.ic.azul{color:var(--pri)}
+.ic:active{background:var(--soft)}
+#voltar{margin-left:-8px}
+main{max-width:720px;margin:0 auto;padding:4px 20px calc(100px + env(safe-area-inset-bottom))}
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom)}
+.aba{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 0 7px;font-size:11.5px;font-weight:500;color:var(--faint)}
+.aba.on{color:var(--pri)}
+.muted{color:var(--muted)}.azul{color:var(--pri)}.warn{color:var(--warn)}.ok{color:var(--ok)}.perigo{color:var(--danger)}
+.rot{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);margin:28px 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;font-weight:500;background:var(--soft);text-align:center}
+.btn:active{opacity:.8}
+.btn.pri{background:var(--pri);color:var(--on-pri)}
+.btn.bloco{width:100%}
+.btn.perigo{color:var(--danger)}
+.lnk{color:var(--pri);font-weight:500;display:inline-flex;align-items:center;gap:6px;padding:6px 0}
+.vazio{text-align:center;color:var(--muted);padding:48px 12px}
+.vazio b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+.linha{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line)}
+.linha:active{opacity:.7}
+.linha .info{flex:1;min-width:0}
+.linha .t{font-weight:500;font-size:16.5px;line-height:1.35}
+.linha .s{color:var(--muted);font-size:14px;margin-top:2px}
+.ola{margin:6px 0 4px}
+.ola h2{font:500 28px/1.2 Lora,Georgia,serif}
+.ola p{color:var(--muted);margin-top:4px}
+.busca{position:relative;margin:6px 0 4px}
+.busca input{width:100%;height:46px;border-radius:12px;border:0;background:var(--soft);padding:0 14px 0 42px;outline:none}
+.busca input:focus{box-shadow:0 0 0 2px var(--pri)}
+.busca svg{position:absolute;left:12px;top:12px;color:var(--faint)}
+.sub{display:flex;align-items:center;gap:18px;margin:12px 0 2px;border-bottom:1px solid var(--line)}
+.sub button{padding:8px 0;font-size:15px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.sub button.on{color:var(--pri);border-color:var(--pri)}
+.form{display:flex;flex-direction:column;gap:14px}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo>span{font-size:13.5px;font-weight:500;color:var(--muted)}
+.campo input,.campo select,.campo textarea{width:100%;border:0;background:var(--soft);border-radius:12px;padding:12px 13px;outline:none}
+.campo input:focus,.campo select:focus,.campo textarea:focus{box-shadow:0 0 0 2px var(--pri)}
+textarea{min-height:88px;resize:none;line-height:1.5}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.salvar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px}
+.salvar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.fundo{position:fixed;inset:0;z-index:20;background:rgba(8,12,20,.45);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:600px){.fundo{align-items:center;padding:16px}}
+.janela{background:var(--bg);border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:86vh;overflow:auto}
+@media (min-width:600px){.janela{border-radius:22px}}
+.janela h3{font:500 20px Lora,Georgia,serif;margin-bottom:6px}
+.janela>p{margin:0 0 16px;color:var(--muted);white-space:pre-wrap}
+.janela .bts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu{display:flex;flex-direction:column}
+.menu button{display:flex;align-items:center;gap:14px;padding:14px 4px;font-weight:500;text-align:left;border-bottom:1px solid var(--line)}
+.menu button:last-child{border-bottom:0;justify-content:center;color:var(--muted)}
+.menu button small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
+#toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:500;font-size:15px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.mini{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--pri)}
+.dica{color:var(--muted);margin:10px 0 16px;font-size:15.5px}
+.papel{background:#fbf6ec;border-radius:16px;padding:10px 8px;color:#221d16;overflow:hidden}
+.papel svg .tocando,.papel svg .tocando *{fill:#c0621a;stroke:#c0621a}
+.controles{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 8px;margin-top:4px;z-index:3}
+.controles .btn{width:100%}
+.ajuste-som{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.btn.grande{min-height:56px;font-size:17px;font-weight:600;border-radius:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:14px;font-weight:500}
+.chip svg.i{width:18px;height:18px}
+.chip.on{background:var(--pri-soft);color:var(--pri)}
+.vel{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+.vel b{color:var(--ink);font-weight:500;min-width:96px;text-align:right}
+input[type=range]{accent-color:var(--pri)}
+.btn.pri-suave{background:var(--pri-soft);color:var(--pri)}
+.navl{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:14.5px}
+.progresso{margin:18px 0 0}.barra{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;margin-bottom:6px}.barra i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.cartao{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:var(--pri-soft)}
+.cartao .info{flex:1;min-width:0}.cartao .t{font-size:22px;font-weight:500;margin:2px 0}.cartao .s{color:var(--muted);font-size:14px}
+.play-redondo{width:52px;height:52px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.ferr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ferr a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:16px;background:var(--soft);font-size:13.5px;font-weight:500;text-align:center}
+.ferr a svg{color:var(--pri);width:26px;height:26px}
+.un{font-size:21px;font-weight:500}.un-s{font-size:14.5px;margin:2px 0 4px}
+.check{width:26px;height:26px;border-radius:50%;border:1.8px solid var(--line);display:grid;place-items:center;flex:none;margin-top:1px}
+.check.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}.check svg{width:16px;height:16px;stroke-width:2.6}
+.af{text-align:center;padding:26px 0 18px}
+.af-nota{font:500 76px/1 Lora,Georgia,serif}
+.af-info{min-height:22px;margin-top:6px;font-size:14px}
+.medidor{position:relative;height:44px;margin:18px 6px 4px;border-radius:12px;background:linear-gradient(90deg,var(--soft),var(--pri-soft) 45%,var(--pri-soft) 55%,var(--soft))}
+.medidor .centro{position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:var(--faint)}
+.medidor b{position:absolute;top:2px;bottom:2px;width:6px;margin-left:-3px;border-radius:4px;background:var(--warn);transition:left .12s}
+.medidor b.ok{background:var(--ok)}
+.af-esc{display:flex;justify-content:space-between;font-size:13px;padding:0 6px}
+.af-dica{min-height:26px;margin-top:10px;font-weight:600}
+.cordas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.corda{display:flex;flex-direction:column;align-items:center;padding:14px 4px;border-radius:16px;background:var(--soft);border:2px solid transparent}
+.corda b{font-size:18px;font-weight:600}.corda small{color:var(--muted)}
+.corda.perto{border-color:var(--pri)}.corda.soando{background:var(--pri);color:var(--on-pri)}.corda.soando small{color:inherit}
+.ref{display:flex;align-items:center;gap:10px}.ref .btn{min-height:40px;width:44px;padding:0}.ref b{min-width:36px;text-align:center}
+.met{text-align:center;padding:24px 0 10px}
+.bpm{font:500 84px/1 Lora,Georgia,serif}
+.pontos{display:flex;justify-content:center;gap:14px;margin-top:22px;min-height:22px}
+.pontos i{width:18px;height:18px;border-radius:50%;background:var(--soft);transition:background .05s}
+.pontos i.forte{box-shadow:0 0 0 2px var(--pri-soft)}
+.pontos i.on{background:var(--pri)}
+.mais-menos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+#abertura{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .7s;padding:24px;text-align:center}
+#abertura.sai{opacity:0}
+#abertura img{width:min(78vw,380px);height:auto;border-radius:24px}
+.ab-txt h2{font:500 34px/1.1 Lora,Georgia,serif;color:#f0c77a;margin-top:10px}
+.ab-txt p{color:#c9b48a;margin-top:6px}
+.ab-txt span{display:block;margin-top:26px;color:#8b7b5c;font-size:14px;animation:pisca 1.6s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.35}}
+.braco-box{background:#0b0f15;border-radius:14px;padding:8px 6px 6px;margin-bottom:10px}
+.braco-svg{display:block;height:104px;width:auto;max-width:100%;margin:0 auto}
+.janela .braco-svg{height:150px}
+.braco-info{text-align:center;font-size:13.5px;font-weight:500;color:#e0a060;min-height:20px;margin-top:2px}
+.novas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 16px}
+.novas span{font-size:13px;color:var(--muted);margin-right:2px}
+.nova{padding:6px 14px;border-radius:999px;border:1.5px solid var(--pri);color:var(--pri);font-weight:600;font-size:14px}
+.papel svg{cursor:pointer}
+.com-clave{display:flex;align-items:center;gap:14px}
+.com-clave>div{flex:1;min-width:0}
+.clave{width:96px;height:98px;object-fit:cover;border-radius:22px;flex:none;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+body.bloq .abas,body.bloq .topo{display:none}
+.bloqueio{min-height:86vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px 6px}
+.bloqueio h2{font:500 32px/1.1 Lora,Georgia,serif}
+.bloqueio p{color:var(--muted);max-width:340px;margin-bottom:8px}
+@media print{.topo,.abas,.salvar,#toast{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<div id="abertura" hidden><img src="abertura.gif" alt=""><div class="ab-txt"><h2>Meu Violino</h2><p>Método de violino · Volume 1</p><span>Toque para começar</span></div></div>
+<header class="topo">
+  <button class="ic" id="voltar" aria-label="Voltar" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <h1 id="titulo">Meu Violino</h1>
+  <div id="topo-acao" style="display:flex"></div>
+</header>
+<main id="tela"></main>
+<!-- Abas: 3 a 5. data-aba = primeira parte da rota. -->
+<nav class="abas">
+  <a class="aba" data-aba="inicio" href="#/inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</a>
+  <a class="aba" data-aba="licoes" href="#/licoes"><svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg>Lições</a>
+  <a class="aba" data-aba="afinador" href="#/afinador"><svg class="i" viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-6"/><circle cx="12" cy="16" r="1.2"/></svg>Afinador</a>
+  <a class="aba" data-aba="metronomo" href="#/metronomo"><svg class="i" viewBox="0 0 24 24"><path d="M9 3h6l4 18H5z"/><path d="M12 15l5-9M8 15h8"/></svg>Metrônomo</a>
+</nav>
+<div id="toast" role="status"></div>
+
+<script src="lib/abcjs-basic-min.js"></script>
+<script src="licoes.js"></script>
+<script>
+'use strict';
+/* ================= utilidades (não mexa sem motivo) ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+};
+const svg = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const IC = {
+  mais: svg('<path d="M12 5v14M5 12h14"/>'),
+  busca: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  editar: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  lixo: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  ajustes: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+  dir: svg('<path d="M9 6l6 6-6 6"/>'),
+  play: '<svg class="i" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>',
+  parar: '<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+  ok: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  violino: svg('<path d="M14.5 3.5l6 6M17.5 6.5l-6.8 6.8"/><path d="M9.6 10.4c-2.2-1-4.4-.4-5.4 1.3-.9 1.5-.3 3 .7 3.6-1 1-.8 2.6.4 3.6 1.2 1 2.7.9 3.6-.1.6 1 2.1 1.6 3.6.7 1.7-1 2.3-3.2 1.3-5.4"/>'),
+  piano: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v8M12 5v8M16 5v8M8 13v6M12 13v6M16 13v6"/>'),
+  metro: svg('<path d="M9 3h6l4 18H5z"/><path d="M12 15l5-9M8 15h8"/>'),
+  conta: svg('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/>'),
+  repetir: svg('<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>'),
+  mao: svg('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5v-6a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L8 15"/>'),
+  afinador: svg('<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-6"/><circle cx="12" cy="16" r="1.2"/>'),
+  livro: svg('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>'),
+  braco: svg('<rect x="8" y="2" width="8" height="20" rx="2"/><path d="M10.5 2v20M13.5 2v20M8 9h8M8 14h8"/>'),
+  nomes: svg('<path d="M4 7V5h16v2M12 5v14M9 19h6"/>'),
+  mic: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+};
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function janela(html) { const f = document.createElement('div'); f.className = 'fundo'; f.innerHTML = `<div class="janela">${html}</div>`; document.body.append(f); return f; }
+function confirmar(msg, { titulo = 'Confirmar', ok = 'Confirmar', perigo = false } = {}) {
+  return new Promise(res => {
+    const f = janela(`<h3>${esc(titulo)}</h3><p>${esc(msg)}</p><div class="bts"><button class="btn" data-r="0">Voltar</button><button class="btn ${perigo ? 'perigo' : 'pri'}" data-r="1">${esc(ok)}</button></div>`);
+    f.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b || e.target === f) { f.remove(); res(!!(b && b.dataset.r === '1')); } });
+  });
+}
+function menu(itens, titulo = '') {
+  const f = janela(`${titulo ? `<h3>${esc(titulo)}</h3>` : ''}<div class="menu">${itens.map((it, i) => `<button data-i="${i}" ${it.perigo ? 'class="perigo"' : ''}>${it.ic || ''}<span>${esc(it.txt)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span></button>`).join('')}<button data-i="-1">Fechar</button></div>`);
+  f.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b || e.target === f) { f.remove(); if (b && +b.dataset.i >= 0) itens[+b.dataset.i].fn(); } });
+}
+function cresce(t) { t.style.height = 'auto'; t.style.height = Math.max(88, t.scrollHeight + 2) + 'px'; }
+function baixar(nome, conteudo, tipo) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
+/* ================= datas ================= */
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const isoDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hojeISO = () => isoDe(new Date());
+function paraData(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+function fmtData(iso) { const d = paraData(iso); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; }
+
+/* ================= dados (ficam só no aparelho) =================
+   Uma chave só no localStorage. NUNCA renomeie depois de entregar: apagaria os dados do cliente. */
+// Cada aluno tem a própria chave: o mesmo aparelho pode abrir o link de várias pessoas sem misturar o progresso.
+const BASE_CHAVE = 'mv', CHAVE_ATUAL = 'mv_atual';
+let CHAVE = BASE_CHAVE;
+let db;
+function carregar() {
+  try { db = JSON.parse(LS.get(CHAVE) || 'null'); } catch (e) { db = null; }
+  if (!db || typeof db !== 'object') db = {};
+  db.nome ??= ''; db.tema ??= 'dark'; db.feito ??= {}; db.vel ??= {}; db.tocadas ??= {}; db.ultima ??= null; db.ref ??= 440;
+  db.pref = { violino: true, piano: true, metro: false, contagem: true, repetir: false, dedos: true, braco: true, nomes: false, ...(db.pref || {}) };
+  db.met = { bpm: 72, tempos: 4, vol: .8, ...(db.met || {}) }; db.ultimoBackup ??= null;
+}
+function salvar() { db.v = 1; if (!LS.set(CHAVE, JSON.stringify(db))) toast('Não deu para salvar: a memória do aparelho está cheia'); }
+function aplicarTema() {
+  if (db.tema === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = db.tema;
+  const escuro = db.tema === 'dark' || (db.tema === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  $('meta[name=theme-color]').content = escuro ? '#0e131b' : '#ffffff';
+}
+
+/* ================= navegação por #/rota ================= */
+let passos = 0;
+function tela(titulo, html, { voltar = null, acao = '' } = {}) {
+  $('#titulo').textContent = titulo;
+  const v = $('#voltar'); v.hidden = !voltar;
+  v.onclick = () => { if (passos > 1) history.back(); else location.hash = voltar; };
+  $('#topo-acao').innerHTML = acao;
+  const t = $('#tela'); t.innerHTML = html;
+  $$('textarea', t).forEach(cresce);
+  return t;
+}
+function params() { const q = location.hash.split('?')[1] || ''; return Object.fromEntries(new URLSearchParams(q)); }
+const ROTAS = [
+  [/^#\/inicio$/, () => telaInicio()],
+  [/^#\/licoes$/, () => telaLicoes()],
+  [/^#\/licao\/([\w-]+)$/, m => telaLicao(m[1])],
+  [/^#\/afinador$/, () => telaAfinador()],
+  [/^#\/metronomo$/, () => telaMetronomo()],
+  [/^#\/ajustes$/, () => telaAjustes()],
+];
+const ABA_DE = h => h.startsWith('#/licao') ? 'licoes' : h.startsWith('#/ajustes') ? 'inicio' : h.slice(2).split(/[/?]/)[0];
+function rotear() {
+  passos++;
+  parar(); if (TUN.on) afDesligar(); try { TUN.fonte?.stop(); } catch (e) {}
+  const h = location.hash || '#/inicio';
+  for (const [re, fn] of ROTAS) {
+    const m = h.match(re);
+    if (m) { fn(m); $$('.aba').forEach(a => a.classList.toggle('on', a.dataset.aba === ABA_DE(h))); scrollTo(0, 0); return; }
+  }
+  location.replace('#/inicio');
+}
+addEventListener('hashchange', () => { if (!document.body.classList.contains('bloq')) rotear(); });
+
+/* ================= áudio ================= */
+let AC = null;
+function ac() { AC ??= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function clique(t, forte, vol = 0.8) {
+  const a = ac(), o = a.createOscillator(), g = a.createGain();
+  o.type = 'triangle'; o.frequency.value = forte ? 1800 : 1150;
+  g.gain.setValueAtTime(Math.max(.0001, vol * (forte ? .9 : .55)), t); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + .08); return o;
+}
+const AMOSTRA = {};
+async function amostra(inst, nome) {
+  const k = inst + '/' + nome;
+  AMOSTRA[k] ??= fetch(`sons/${inst}-mp3/${nome}.mp3`).then(r => r.arrayBuffer()).then(b => ac().decodeAudioData(b));
+  return AMOSTRA[k];
+}
+
+/* ================= digitação automática (1ª posição) ================= */
+const ARMADURA = { C: {}, G: { F: 1 }, D: { F: 1, C: 1 }, A: { F: 1, C: 1, G: 1 }, E: { F: 1, C: 1, G: 1, D: 1 }, F: { B: -1 } };
+const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function dedo(m) {
+  const corda = m < 62 ? 55 : m < 69 ? 62 : m < 76 ? 69 : 76, d = m - corda;
+  return d <= 0 ? 0 : d <= 2 ? 1 : d <= 4 ? 2 : d <= 6 ? 3 : 4;
+}
+function varrer(abc, tom, fn) {
+  const arm = ARMADURA[tom] || {};
+  return abc.replace(/("[^"]*"|![^!]*!)|(\^|_|=)?([A-Ga-g])([,']*)/g, (s, pulo, acid, letra, oit) => {
+    if (pulo) return s;
+    const L = letra.toUpperCase();
+    let m = 60 + BASE[L] + (letra === L ? 0 : 12) + (arm[L] || 0);
+    if (acid) m = 60 + BASE[L] + (letra === L ? 0 : 12) + (acid === '^' ? 1 : acid === '_' ? -1 : 0);
+    for (const c of oit) m += c === ',' ? -12 : 12;
+    return fn(m, s) ?? s;
+  });
+}
+function comDedos(abc, tom) { let ant = null; return varrer(abc, tom, (m, s) => { const out = m === ant ? s : `!${dedo(m)}!${s}`; ant = m; return out; }); }
+function nomesDe(abc, tom) { const r = []; varrer(abc, tom, m => { r.push(nomeNota(m)); }); return r; }
+
+/* ================= braço do violino ================= */
+const CORDA_BASE = [55, 62, 69, 76], CORDA_NOME = ['Sol', 'Ré', 'Lá', 'Mi'];
+const NOMES = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
+const nomeNota = m => NOMES[((m % 12) + 12) % 12];
+function posicao(m) { const c = m < 62 ? 0 : m < 69 ? 1 : m < 76 ? 2 : 3; return { c, d: m - CORDA_BASE[c], f: dedo(m) }; }
+function bracoSVG(m) {
+  const X = [75, 125, 175, 225], Y = d => 14 + d * 15, A = 124, cor = m == null ? -1 : posicao(m).c;
+  let s = `<svg viewBox="0 0 300 ${A + 22}" class="braco-svg" role="img" aria-label="Braço do violino"><rect x="45" y="4" width="210" height="${A}" rx="8" fill="#241b12"/><rect x="45" y="4" width="210" height="7" fill="#d9cbb3"/>`;
+  [[2, '1'], [4, '2'], [5, '3']].forEach(([d, n]) => { s += `<line x1="45" x2="255" y1="${Y(d)}" y2="${Y(d)}" stroke="#4a3a28" stroke-width="2"/><text x="26" y="${Y(d) + 4}" font-size="12" fill="#9aa6b8">${n}</text>`; });
+  X.forEach((x, i) => { s += `<line x1="${x}" x2="${x}" y1="6" y2="${A + 4}" stroke="${i === cor ? '#f3d9b0' : '#cfc6b6'}" stroke-width="${2.6 - i * .45}"/><text x="${x}" y="${A + 19}" font-size="12" text-anchor="middle" fill="${i === cor ? '#e0a060' : '#9aa6b8'}">${CORDA_NOME[i]}</text>`; });
+  if (m != null) {
+    const p = posicao(m), x = X[p.c];
+    s += p.d <= 0 ? `<circle cx="${x}" cy="9" r="9" fill="none" stroke="#e0a060" stroke-width="3"/>`
+      : `<circle cx="${x}" cy="${Y(p.d)}" r="11.5" fill="#e0a060"/><text x="${x}" y="${Y(p.d) + 4.5}" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1208">${p.f}</text>`;
+  }
+  return s + '</svg>';
+}
+function descreve(m) {
+  const p = posicao(m), n = nomeNota(m);
+  if (p.d <= 0) return `${n} · corda ${CORDA_NOME[p.c]} solta`;
+  const extra = p.d === 3 ? ', colado no 1' : p.d === 4 ? ', colado no 3' : p.d === 1 ? ', colado na pestana' : '';
+  return `${n} · dedo ${p.f}${extra} · corda ${CORDA_NOME[p.c]}`;
+}
+function mostrarBraco(m) { const b = $('#braco'); if (!b) return; b.innerHTML = bracoSVG(m); $('#braco-info').textContent = m == null ? 'Toque numa nota da partitura para ver o dedo' : descreve(m); }
+const NOME_ARQ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+let fonteNota = null;
+async function tocarNota(m) {
+  try {
+    const a = ac(), buf = await amostra('violin', NOME_ARQ[m % 12] + (Math.floor(m / 12) - 1)), s = a.createBufferSource(), g = a.createGain();
+    try { fonteNota?.stop(); } catch (e) {}
+    s.buffer = buf; s.connect(g); g.connect(a.destination); g.gain.setValueAtTime(1, a.currentTime); g.gain.setTargetAtTime(0, a.currentTime + 1.4, .2);
+    s.start(); s.stop(a.currentTime + 2.4); fonteNota = s;
+  } catch (e) { toast('Não consegui tocar a nota'); }
+}
+/* notas que aparecem pela primeira vez em cada lição (na ordem do método) */
+const NOVAS = (() => {
+  const vistos = new Set(), r = {};
+  for (const L of LICOES) {
+    r[L.id] = [];
+    varrer(L.abc, L.k, (m, tok) => { if (!vistos.has(m)) { vistos.add(m); r[L.id].push({ m, tok }); } });
+    r[L.id].sort((a, b) => a.m - b.m);
+  }
+  return r;
+})();
+function cartaoNota(L, nv) {
+  const f = janela(`<div class="mini">Nota nova</div><h3>${esc(descreve(nv.m).split(' · ')[0])}</h3>
+    <div class="papel" style="margin:10px 0 6px"><div id="nota-pauta"></div></div>
+    <div class="braco-box">${bracoSVG(nv.m)}</div>
+    <p style="margin:8px 0 16px;text-align:center;font-weight:500">${esc(descreve(nv.m))}</p>
+    <div class="bts"><button class="btn" data-r="0">Fechar</button><button class="btn pri" id="ouvir">${IC.play}Ouvir</button></div>`);
+  ABCJS.renderAbc($('#nota-pauta', f), `X:1\nL:1/4\nK:${L.k}\n!${dedo(nv.m)}!${nv.tok}4 |]\nw: ${nomeNota(nv.m)}`, { foregroundColor: '#221d16', responsive: 'resize', staffwidth: 200, paddingtop: 4, paddingbottom: 4 });
+  $('#ouvir', f).onclick = () => tocarNota(nv.m);
+  f.addEventListener('click', e => { if (e.target === f || e.target.closest('[data-r]')) f.remove(); });
+  tocarNota(nv.m);
+}
+
+/* ================= player da lição ================= */
+const P = { synth: null, timing: null, vis: null, licao: null, tocando: false, nos: [], timer: 0, marcados: [] };
+const pref = () => db.pref;
+function qpmDe(L) { return Math.round(L.q * (db.vel[L.id] || 100) / 100); }
+function montarAbc(L) {
+  let corpo = pref().dedos ? comDedos(L.abc, L.k) : L.abc;
+  if (pref().nomes) corpo += '\nw: ' + nomesDe(L.abc, L.k).join(' ');
+  return `X:1\nM:${L.m}\nL:${L.l}\nQ:1/4=${qpmDe(L)}\nK:${L.k}\n%%MIDI program 40\n%%MIDI chordprog 0\n%%MIDI bassprog 0\n%%MIDI chordvol 52\n%%MIDI bassvol 58\n${corpo}`;
+}
+function desenhar(L) {
+  const el = $('#partitura'); if (!el) return;
+  const w = el.clientWidth || 340;
+  P.vis = ABCJS.renderAbc(el, montarAbc(L), {
+    add_classes: true, responsive: 'resize', foregroundColor: '#221d16', paddingtop: 6, paddingbottom: 6, paddingleft: 2, paddingright: 2,
+    staffwidth: w < 480 ? 520 : Math.min(w, 720) - 10,
+    wrap: { minSpacing: 1.4, maxSpacing: 2.4, preferredMeasuresPerLine: w < 480 ? 3 : 4 },
+    clickListener: el => { if (P.tocando) return; const m = alturaDe(el); if (m == null) return; mostrarBraco(m); tocarNota(m); },
+  })[0];
+}
+function alturaDe(el) {
+  if (el?.el_type !== 'note' || !el.pitches?.length) return null;
+  const notas = []; varrer(P.licao.abc, P.licao.k, m => { notas.push(m); });
+  const todas = P.vis.lines.flatMap(l => l.staff ? l.staff[0].voices[0] : []).filter(e => e.el_type === 'note' && e.pitches);
+  const i = todas.indexOf(el); return i >= 0 ? notas[i] : null;
+}
+function limparMarca() { P.marcados.forEach(e => e.classList.remove('tocando')); P.marcados = []; }
+function parar() {
+  P.tocando = false; clearTimeout(P.timer);
+  try { P.synth?.stop(); } catch (e) {} try { P.timing?.stop(); } catch (e) {}
+  const a = AC; P.nos.forEach(o => { try { o.stop(); } catch (e) {} }); P.nos = [];
+  limparMarca(); botaoTocar();
+}
+function botaoTocar(txt) {
+  const b = $('#tocar'); if (!b) return;
+  b.innerHTML = txt || (P.tocando ? `${IC.parar}Parar` : `${IC.play}Tocar`);
+}
+async function tocar() {
+  const L = P.licao; if (!L || !P.vis) return;
+  if (P.tocando) { parar(); return; }
+  if (!pref().violino && !pref().piano && !pref().metro) { toast('Ligue o violino, o piano ou o metrônomo'); return; }
+  const a = ac(); P.tocando = true; botaoTocar(`${IC.parar}Carregando…`);
+  try {
+    const synth = new ABCJS.synth.CreateSynth();
+    await synth.init({ audioContext: a, visualObj: P.vis, options: { soundFontUrl: 'sons/', chordsOff: !pref().piano, voicesOff: !pref().violino } });
+    await synth.prime();
+    if (!P.tocando) return;
+    P.synth = synth;
+  } catch (e) { P.tocando = false; botaoTocar(); toast('Não consegui carregar os sons. Abra uma vez com internet.'); console.error(e); return; }
+  const qpm = qpmDe(L), bat = 60 / qpm, porComp = parseInt(L.m) || 4;
+  const batidas = L.m === '6/8' ? 2 : porComp, batDur = L.m === '6/8' ? bat * 1.5 : bat;
+  let t0 = a.currentTime + .15;
+  if (pref().contagem) { for (let i = 0; i < batidas; i++) P.nos.push(clique(t0 + i * batDur, i === 0)); t0 += batidas * batDur; }
+  botaoTocar();
+  P.timer = setTimeout(() => {
+    if (!P.tocando) return;
+    P.synth.start();
+    const ini = a.currentTime;
+    if (pref().metro) {
+      const total = P.synth.duration || 60;
+      for (let i = 0, t = 0; t < total - .05; i++, t = i * batDur) P.nos.push(clique(ini + t, i % batidas === 0, .7));
+    }
+    P.timing = new ABCJS.TimingCallbacks(P.vis, {
+      eventCallback: ev => {
+        limparMarca();
+        if (!ev) { fimDaMusica(); return; }
+        (ev.elements || []).flat().forEach(e => { e.classList.add('tocando'); P.marcados.push(e); });
+        if (pref().braco && ev.midiPitches?.length) mostrarBraco(ev.midiPitches[0].pitch);
+        const alvo = P.marcados[0];
+        if (alvo) { const r = alvo.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - (pref().braco ? 340 : 160)) scrollBy({ top: r.top - innerHeight / 3, behavior: 'smooth' }); }
+      },
+    });
+    P.timing.start();
+  }, Math.max(0, (t0 - a.currentTime) * 1000));
+}
+function fimDaMusica() {
+  if (!P.tocando) return;
+  setTimeout(() => {
+    if (!P.tocando) return;
+    const L = P.licao; db.tocadas[L.id] = (db.tocadas[L.id] || 0) + 1; salvar();
+    if (pref().repetir) { P.tocando = false; P.nos = []; tocar(); } else parar();
+  }, 600);
+}
+
+/* ================= telas ================= */
+const licao = id => LICOES.find(l => l.id === id);
+const feitas = () => LICOES.filter(l => db.feito[l.id]).length;
+function proxima() { return LICOES.find(l => !db.feito[l.id]) || LICOES[LICOES.length - 1]; }
+
+function telaInicio() {
+  const h = new Date().getHours(), saud = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const n = feitas(), tot = LICOES.length, pr = proxima(), ult = db.ultima && licao(db.ultima);
+  const atual = ult && !db.feito[ult.id] ? ult : pr;
+  tela('', `<div class="ola com-clave"><div><h2>${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2><p>Vamos estudar violino hoje?</p></div><img class="clave" src="clave.webp" alt=""></div>
+    <div class="progresso"><div class="barra"><i style="width:${Math.round(n / tot * 100)}%"></i></div><p class="muted">${n} de ${tot} lições estudadas</p></div>
+    <div class="rot">${n === tot ? 'Você concluiu o volume 1' : 'Continuar'}</div>
+    <a class="cartao" href="#/licao/${atual.id}"><div class="info"><div class="mini">Unidade ${atual.un} · ${esc(UNIDADES[atual.un - 1].t)}</div><div class="t serif">${esc(atual.t)}</div><div class="s">${esc(atual.o)}</div></div><span class="play-redondo">${IC.play}</span></a>
+    <div class="rot">Ferramentas</div>
+    <div class="ferr"><a href="#/afinador">${IC.afinador}<span>Afinador</span></a><a href="#/metronomo">${IC.metro}<span>Metrônomo</span></a><a href="#/licoes">${IC.livro}<span>Todas as lições</span></a></div>`,
+    { acao: `<a class="ic" href="#/ajustes" aria-label="Ajustes">${IC.ajustes}</a>` });
+}
+
+function telaLicoes() {
+  tela('Lições', UNIDADES.map(u => {
+    const ls = LICOES.filter(l => l.un === u.n), ok = ls.filter(l => db.feito[l.id]).length;
+    return `<div class="rot">Unidade ${u.n} · ${ok}/${ls.length}</div><h3 class="un serif">${esc(u.t)}</h3><p class="muted un-s">${esc(u.s)}</p>
+      ${ls.map(l => `<a class="linha" href="#/licao/${l.id}"><span class="check ${db.feito[l.id] ? 'on' : ''}">${db.feito[l.id] ? IC.ok : ''}</span><div class="info"><div class="t">${esc(l.t)}</div><div class="s">${esc(l.o)}</div></div><span class="azul">${IC.dir}</span></a>`).join('')}`;
+  }).join(''));
+}
+
+function chip(k, rot, ic) { return `<button class="chip ${pref()[k] ? 'on' : ''}" data-pref="${k}">${ic}${rot}</button>`; }
+function telaLicao(id) {
+  const L = licao(id); if (!L) { location.replace('#/licoes'); return; }
+  db.ultima = id; salvar(); P.licao = L;
+  const i = LICOES.indexOf(L), prox = LICOES[i + 1], ant = LICOES[i - 1], vel = db.vel[L.id] || 100;
+  const t = tela(L.t, `<div class="mini" style="margin-top:2px">Unidade ${L.un} · ${esc(L.o)}</div>
+    <p class="dica">${esc(L.d)}</p>
+    ${NOVAS[L.id].length ? `<div class="novas"><span>Notas novas</span>${NOVAS[L.id].map((n, k) => `<button class="nova" data-nv="${k}">${esc(nomeNota(n.m))}</button>`).join('')}</div>` : ''}
+    <div class="ajuste-som">
+      <div class="chips">${chip('violino', 'Violino', IC.violino)}${chip('piano', 'Piano', IC.piano)}${chip('metro', 'Metrônomo', IC.metro)}${chip('contagem', 'Contagem', IC.conta)}${chip('repetir', 'Repetir', IC.repetir)}${chip('braco', 'Braço', IC.braco)}${chip('dedos', 'Dedos', IC.mao)}${chip('nomes', 'Nomes', IC.nomes)}</div>
+      <div class="vel"><span>Velocidade</span><input type="range" id="vel" min="40" max="130" step="5" value="${vel}" aria-label="Velocidade"><b id="vel-txt">${vel}% · ${qpmDe(L)} bpm</b></div>
+    </div>
+    <div class="papel"><div id="partitura"></div></div>
+    <div class="controles"><div class="braco-box" ${pref().braco ? '' : 'hidden'}><div id="braco"></div><div class="braco-info" id="braco-info"></div></div><button class="btn pri grande" id="tocar"></button></div>
+    <button class="btn bloco ${db.feito[L.id] ? '' : 'pri-suave'}" id="feito" style="margin-top:22px">${db.feito[L.id] ? IC.ok + 'Lição estudada' : 'Marcar como estudada'}</button>
+    <div class="navl">${ant ? `<a class="lnk" href="#/licao/${ant.id}">‹ ${esc(ant.t)}</a>` : '<span></span>'}${prox ? `<a class="lnk" href="#/licao/${prox.id}">${esc(prox.t)} ›</a>` : ''}</div>`, { voltar: '#/licoes' });
+  desenhar(L); botaoTocar(); mostrarBraco(null);
+  $('#tocar', t).onclick = tocar;
+  $$('[data-nv]', t).forEach(b => b.onclick = () => cartaoNota(L, NOVAS[L.id][+b.dataset.nv]));
+  $$('[data-pref]', t).forEach(b => b.onclick = () => {
+    const k = b.dataset.pref; db.pref[k] = !db.pref[k]; salvar(); b.classList.toggle('on', db.pref[k]);
+    if (k === 'braco') { $('.braco-box', t).hidden = !db.pref.braco; return; }
+    if (k === 'dedos' || k === 'nomes') { parar(); desenhar(L); } else if (P.tocando && k !== 'repetir') { parar(); tocar(); }
+  });
+  const vi = $('#vel', t);
+  vi.oninput = () => { db.vel[L.id] = +vi.value; $('#vel-txt').textContent = `${vi.value}% · ${qpmDe(L)} bpm`; };
+  vi.onchange = () => { salvar(); const ia = P.tocando; parar(); desenhar(L); if (ia) tocar(); };
+  $('#feito', t).onclick = () => {
+    db.feito[L.id] = !db.feito[L.id]; salvar();
+    if (db.feito[L.id]) { toast('Muito bem! 🎻'); if (prox) location.hash = '#/licao/' + prox.id; else telaLicao(id); } else telaLicao(id);
+  };
+}
+
+/* ---------- afinador ---------- */
+const CORDAS = [['Sol', 'G3', 55], ['Ré', 'D4', 62], ['Lá', 'A4', 69], ['Mi', 'E5', 76]];
+const TUN = { on: false, stream: null, an: null, buf: null, raf: 0, hist: [], lastOk: 0, fonte: null };
+function detectPitch(b, sr) {
+  let rms = 0; for (let i = 0; i < b.length; i++) rms += b[i] * b[i]; rms = Math.sqrt(rms / b.length); if (rms < .008) return null;
+  const N = b.length >> 1, maxT = Math.min(N - 1, Math.floor(sr / 60)), minT = Math.max(2, Math.floor(sr / 1500)), cm = new Float32Array(maxT + 2); let run = 0; cm[0] = 1;
+  for (let t = 1; t <= maxT; t++) { let s = 0; for (let i = 0; i < N; i++) { const x = b[i] - b[i + t]; s += x * x; } run += s; cm[t] = run ? s * t / run : 1; }
+  let tau = -1; for (let t = minT; t <= maxT; t++) { if (cm[t] < .12) { while (t + 1 <= maxT && cm[t + 1] < cm[t]) t++; tau = t; break; } }
+  if (tau < 1) return null; const x0 = cm[tau - 1], x1 = cm[tau], x2 = tau < maxT ? cm[tau + 1] : cm[tau], a = x0 + x2 - 2 * x1, bb = (x2 - x0) / 2, tt = a ? tau - bb / (2 * a) : tau; return sr / tt;
+}
+function afShow(f) {
+  const nt = $('#af-nota'); if (!nt) return;
+  const ag = $('#af-agulha'), inf = $('#af-info'), dica = $('#af-dica');
+  if (!f) { nt.textContent = '—'; ag.style.left = '50%'; ag.classList.remove('ok'); inf.textContent = TUN.on ? 'Toque uma corda solta…' : ''; dica.textContent = ''; $$('.corda').forEach(c => c.classList.remove('perto')); return; }
+  const ref = db.ref || 440, n = 69 + 12 * Math.log2(f / ref), r = Math.round(n), cents = (n - r) * 100;
+  nt.textContent = NOMES[((r % 12) + 12) % 12];
+  ag.style.left = Math.max(0, Math.min(100, 50 + cents)) + '%'; ag.classList.toggle('ok', Math.abs(cents) <= 5);
+  inf.textContent = `${f.toFixed(1)} Hz · ${cents > 0 ? '+' : ''}${Math.round(cents)} cents`;
+  const perto = CORDAS.reduce((a, c) => Math.abs(c[2] - n) < Math.abs(a[2] - n) ? c : a);
+  $$('.corda').forEach(c => c.classList.toggle('perto', c.dataset.m == perto[2] && Math.abs(perto[2] - n) < 1.5));
+  const dc = (n - perto[2]) * 100;
+  dica.textContent = Math.abs(perto[2] - n) >= 1.5 ? '' : Math.abs(dc) <= 5 ? `Corda ${perto[0]} afinada ✓` : dc < 0 ? `Corda ${perto[0]}: está baixa, aperte um pouco` : `Corda ${perto[0]}: está alta, solte um pouco`;
+}
+function afLoop() {
+  if (!TUN.on) return; TUN.an.getFloatTimeDomainData(TUN.buf);
+  const f = detectPitch(TUN.buf, AC.sampleRate), now = performance.now();
+  if (f && f > 150 && f < 1500) { TUN.hist.push(f); if (TUN.hist.length > 5) TUN.hist.shift(); TUN.lastOk = now; } else if (now - TUN.lastOk > 400) TUN.hist = [];
+  afShow(TUN.hist.length ? [...TUN.hist].sort((a, b) => a - b)[TUN.hist.length >> 1] : null);
+  TUN.raf = requestAnimationFrame(afLoop);
+}
+async function afLigar() {
+  if (TUN.on) { afDesligar(); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Este navegador não deixa usar o microfone aqui'); return; }
+  try { TUN.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { toast('Permita o uso do microfone para afinar'); return; }
+  const a = ac(), src = a.createMediaStreamSource(TUN.stream);
+  TUN.an = a.createAnalyser(); TUN.an.fftSize = 4096; src.connect(TUN.an); TUN.buf = new Float32Array(TUN.an.fftSize);
+  TUN.on = true; TUN.hist = []; afBotao(); afShow(null); afLoop();
+}
+function afDesligar() { TUN.on = false; cancelAnimationFrame(TUN.raf); TUN.stream?.getTracks().forEach(t => t.stop()); TUN.stream = null; afBotao(); afShow(null); }
+function afBotao() { const b = $('#af-ligar'); if (b) b.innerHTML = TUN.on ? `${IC.parar}Desligar microfone` : `${IC.mic}Ligar microfone`; }
+async function afTom(nome, btn) {
+  try { TUN.fonte?.stop(); } catch (e) {}
+  $$('.corda').forEach(c => c.classList.remove('soando'));
+  if (btn && btn.dataset.tocando) { delete btn.dataset.tocando; return; }
+  $$('.corda').forEach(c => delete c.dataset.tocando);
+  const a = ac(), buf = await amostra('violin', nome), s = a.createBufferSource(), g = a.createGain();
+  s.buffer = buf; s.playbackRate.value = (db.ref || 440) / 440; g.gain.value = 1; s.connect(g); g.connect(a.destination); s.start();
+  TUN.fonte = s; btn.dataset.tocando = 1; btn.classList.add('soando');
+  s.onended = () => { if (TUN.fonte === s) { btn.classList.remove('soando'); delete btn.dataset.tocando; } };
+}
+function telaAfinador() {
+  const t = tela('Afinador', `<p class="muted" style="margin-top:4px">Ligue o microfone e toque uma corda solta. Ou toque nos botões para ouvir a nota de cada corda.</p>
+    <div class="af"><div class="af-nota" id="af-nota">—</div><div class="af-info muted" id="af-info"></div>
+      <div class="medidor"><span class="centro"></span><b id="af-agulha"></b></div>
+      <div class="af-esc muted"><span>♭ baixo</span><span>alto ♯</span></div>
+      <p class="af-dica" id="af-dica"></p></div>
+    <button class="btn pri bloco" id="af-ligar"></button>
+    <div class="rot">Ouvir as cordas</div>
+    <div class="cordas">${CORDAS.map(([n, s, m]) => `<button class="corda" data-m="${m}" data-s="${s}"><b>${n}</b><small>${s.replace(/\d/, '')}${s.slice(-1)}</small></button>`).join('')}</div>
+    <div class="rot">Referência</div>
+    <div class="ref"><span>Lá =</span><button class="btn" data-r="-1">−</button><b id="ref">${db.ref || 440}</b><button class="btn" data-r="1">+</button><span>Hz</span></div>`);
+  afBotao(); afShow(null);
+  $('#af-ligar', t).onclick = afLigar;
+  $$('.corda', t).forEach(b => b.onclick = () => afTom(b.dataset.s, b));
+  $$('[data-r]', t).forEach(b => b.onclick = () => { db.ref = Math.max(430, Math.min(450, (db.ref || 440) + +b.dataset.r)); salvar(); $('#ref').textContent = db.ref; });
+}
+
+/* ---------- metrônomo ---------- */
+const MET = { on: false, next: 0, beat: 0, timer: 0, raf: 0, q: [], taps: [] };
+const nomeTempo = b => b < 60 ? 'Largo' : b < 76 ? 'Adagio' : b < 108 ? 'Andante' : b < 120 ? 'Moderato' : b < 156 ? 'Allegro' : 'Presto';
+function metAgenda() { const a = AC, passo = 60 / db.met.bpm; while (MET.next < a.currentTime + .12) { MET.q.push({ t: MET.next, b: MET.beat }); clique(MET.next, MET.beat === 0 && db.met.tempos > 1, db.met.vol); MET.next += passo; MET.beat = (MET.beat + 1) % db.met.tempos; } }
+function metTela() { if (!MET.on) return; const el = $('#pontos'); if (el) while (MET.q.length && MET.q[0].t <= AC.currentTime) { const e = MET.q.shift(); [...el.children].forEach((c, i) => c.classList.toggle('on', i === e.b)); } MET.raf = requestAnimationFrame(metTela); }
+function metLigar() { if (MET.on) return metParar(); const a = ac(); MET.next = a.currentTime + .08; MET.beat = 0; MET.q = []; MET.on = true; MET.timer = setInterval(metAgenda, 25); metAgenda(); metTela(); metBotao(); }
+function metParar() { MET.on = false; clearInterval(MET.timer); cancelAnimationFrame(MET.raf); MET.q = []; const apaga = () => $$('#pontos i').forEach(c => c.classList.remove('on')); apaga(); setTimeout(apaga, 60); metBotao(); }
+function metBotao() { const b = $('#met-ligar'); if (b) b.innerHTML = MET.on ? `${IC.parar}Parar` : `${IC.play}Iniciar`; }
+function metBpm(v) { db.met.bpm = Math.max(30, Math.min(240, Math.round(v))); salvar(); const n = $('#bpm'); if (n) { n.textContent = db.met.bpm; $('#bpm-sl').value = db.met.bpm; $('#bpm-nome').textContent = nomeTempo(db.met.bpm); } }
+function telaMetronomo() {
+  const t = tela('Metrônomo', `<div class="met"><div class="bpm" id="bpm"></div><div class="muted" id="bpm-nome"></div>
+      <div class="pontos" id="pontos"></div></div>
+    <div class="mais-menos"><button class="btn" data-d="-5">−5</button><button class="btn" data-d="-1">−1</button><button class="btn" data-d="1">+1</button><button class="btn" data-d="5">+5</button></div>
+    <input type="range" id="bpm-sl" min="30" max="240" aria-label="Batidas por minuto" style="width:100%;margin:16px 0">
+    <div class="campo"><span>Tempos por compasso</span><div class="sub" style="margin:0">${[1, 2, 3, 4, 6].map(n => `<button data-t="${n}" class="${db.met.tempos === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="dois" style="margin-top:22px"><button class="btn" id="tap">Toque no ritmo</button><button class="btn pri" id="met-ligar"></button></div>`);
+  const pontos = () => { $('#pontos').innerHTML = Array.from({ length: db.met.tempos }, (_, i) => `<i class="${i || db.met.tempos === 1 ? '' : 'forte'}"></i>`).join(''); };
+  pontos(); metBpm(db.met.bpm); metBotao();
+  $$('[data-d]', t).forEach(b => b.onclick = () => metBpm(db.met.bpm + +b.dataset.d));
+  $('#bpm-sl', t).oninput = e => metBpm(+e.target.value);
+  $$('[data-t]', t).forEach(b => b.onclick = () => { db.met.tempos = +b.dataset.t; MET.beat = 0; salvar(); $$('[data-t]', t).forEach(x => x.classList.toggle('on', x === b)); pontos(); });
+  $('#met-ligar', t).onclick = metLigar;
+  $('#tap', t).onclick = () => { const n = performance.now(), T = MET.taps; if (T.length && n - T[T.length - 1] > 2000) T.length = 0; T.push(n); if (T.length > 6) T.shift(); if (T.length >= 2) metBpm(60000 / ((T[T.length - 1] - T[0]) / (T.length - 1))); };
+}
+
+/* ================= Ajustes (nome, aparência, cópia de segurança) ================= */
+function telaAjustes() {
+  const t = tela('Ajustes', `<div class="form" style="margin-top:6px">
+      <div class="campo"><span>Aluno</span><p style="font-weight:500;font-size:17px">${esc(db.nome)}</p></div>
+      <div class="campo"><span>Aparência</span><div class="sub" style="margin:0">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([k, v]) => `<button data-tema="${k}" class="${db.tema === k ? 'on' : ''}">${v}</button>`).join('')}</div></div></div>
+    <div class="rot">Cópia de segurança</div>
+    <p class="muted">Tudo fica guardado só neste celular. Faça uma cópia de vez em quando e guarde no Google Drive, no e-mail ou no WhatsApp.</p>
+    <p style="margin:10px 0 14px;font-weight:500">${db.ultimoBackup ? 'Última cópia: ' + fmtData(isoDe(new Date(db.ultimoBackup))) : 'Nenhuma cópia feita ainda.'}</p>
+    <div class="form"><button class="btn pri bloco" id="backup">Fazer cópia de segurança</button>
+      <label class="btn bloco" for="restaurar">Restaurar uma cópia</label><input type="file" id="restaurar" accept="application/json,.json" hidden></div>
+    <div class="rot">Créditos</div>
+    <p class="muted" style="font-size:14px">Músicas de domínio público e exercícios originais. Sons de violino e piano: FluidR3 GM, de Frank Wen (licença MIT). Partituras desenhadas com abcjs, de Paul Rosen e Gregory Dyke (licença MIT).</p>
+    <button class="btn bloco perigo" id="zerar" style="margin-top:18px">Recomeçar o progresso</button>`, { voltar: '#/inicio' });
+  $$('[data-tema]', t).forEach(b => b.onclick = () => { db.tema = b.dataset.tema; salvar(); aplicarTema(); telaAjustes(); });
+  $('#backup', t).onclick = async () => {
+    const dados = JSON.stringify({ ...db, app: CHAVE, exportado: new Date().toISOString() }, null, 1);
+    const nome = `${CHAVE}-copia-${hojeISO()}.json`, arq = new File([dados], nome, { type: 'application/json' });
+    let ok = false;
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [arq] })) {
+      try { await navigator.share({ files: [arq], title: 'Cópia de segurança' }); ok = true; } catch (x) { if (x.name === 'AbortError') return; }
+    }
+    if (!ok) baixar(nome, dados, 'application/json');
+    db.ultimoBackup = Date.now(); salvar(); toast('Cópia criada'); telaAjustes();
+  };
+  $('#zerar', t).onclick = async () => { if (!await confirmar('As marcações de lições estudadas e as velocidades serão apagadas.', { titulo: 'Recomeçar', ok: 'Recomeçar', perigo: true })) return; db.feito = {}; db.vel = {}; db.tocadas = {}; salvar(); toast('Progresso zerado'); };
+  $('#restaurar', t).onchange = async e => {
+    const arq = e.target.files[0]; if (!arq) return;
+    try {
+      const d = JSON.parse(await arq.text());
+      if (d.app !== CHAVE) throw new Error('outro app');
+      if (!await confirmar('A cópia vai substituir tudo o que está no celular agora.', { titulo: 'Restaurar cópia', ok: 'Restaurar' })) return;
+      delete d.app; delete d.exportado; d.licenca = db.licenca; d.nome = db.nome; db = d; salvar(); aplicarTema(); toast('Cópia restaurada'); location.hash = '#/inicio';
+    } catch (x) { toast('Este arquivo não é uma cópia deste app'); }
+    e.target.value = '';
+  };
+}
+
+/* ================= licença: nome travado por link com código =================
+   Cada aluno recebe ?c=<nome em base64>.<verificador>. Mexeu no link, o verificador não confere.
+   O gerador de links fica fora do repositório (pasta metodo-violino-gerador). Mudar o SAL invalida todos os links. */
+const SAL = 'mv-2026-jr-violino';
+function cyrb53(str, seed = 7) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+const verificador = nome => cyrb53(SAL + '|' + nome.trim().toLowerCase()).toString(36).toUpperCase().slice(-6);
+function nomeDoCodigo(c) {
+  const [b, k] = String(c || '').split('.');
+  if (!b || !k) return null;
+  let nome; try { nome = decodeURIComponent(escape(atob(b.replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return null; }
+  return nome && nome.length <= 40 && verificador(nome) === k.toUpperCase() ? nome : null;
+}
+function conferirLicenca() {
+  const c = new URLSearchParams(location.search).get('c');
+  if (c != null) {
+    const nome = nomeDoCodigo(c);
+    if (!nome) return 'invalido';
+    db.licenca = { c, nome }; db.nome = nome; salvar(); return 'ok';
+  }
+  if (db.licenca && nomeDoCodigo(db.licenca.c) === db.licenca.nome) { db.nome = db.licenca.nome; return 'ok'; }
+  return 'sem';
+}
+function telaBloqueio(motivo) {
+  document.body.classList.add('bloq');
+  const msg = encodeURIComponent('Olá! Quero o app do método de violino 🎻');
+  $('#tela').innerHTML = `<div class="bloqueio">
+    <img class="clave" src="clave.webp" alt="" style="width:120px;height:122px">
+    <h2>${motivo === 'invalido' ? 'Link inválido' : 'App personalizado'}</h2>
+    <p>${motivo === 'invalido' ? 'Este link foi alterado ou não pertence a este app. Use o link que você recebeu.' : 'O Meu Violino é entregue com o nome de cada aluno. Abra pelo link que você recebeu ou peça o seu.'}</p>
+    <a class="btn pri bloco" href="https://wa.me/5519971679159?text=${msg}" target="_blank" rel="noopener">Peça o seu no WhatsApp</a>
+    <span class="muted" style="font-size:14px">(19) 97167-9159</span></div>`;
+}
+function chaveDoNome(nome) {
+  let legado = null; try { legado = JSON.parse(LS.get(BASE_CHAVE) || 'null'); } catch (e) {}
+  if (!legado || !legado.licenca || norm(legado.licenca.nome) === norm(nome)) return BASE_CHAVE;
+  return BASE_CHAVE + ':' + norm(nome).replace(/[^a-z0-9]+/g, '-');
+}
+function escolherPerfil() {
+  const c = new URLSearchParams(location.search).get('c');
+  const nome = c != null ? nomeDoCodigo(c) : LS.get(CHAVE_ATUAL);
+  if (nome) { CHAVE = chaveDoNome(nome); LS.set(CHAVE_ATUAL, nome); }
+}
+
+/* ================= início ================= */
+escolherPerfil();
+carregar();
+const LICENCA = conferirLicenca();
+salvar(); aplicarTema();
+(() => {
+  const ab = $('#abertura'); let visto = false; try { visto = sessionStorage.getItem('mv-abertura'); sessionStorage.setItem('mv-abertura', '1'); } catch (e) {}
+  if (visto) return;
+  ab.hidden = false; const fecha = () => { ab.classList.add('sai'); setTimeout(() => ab.hidden = true, 700); };
+  ab.onclick = fecha; setTimeout(fecha, 4200);
+})();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', aplicarTema);
+if (LICENCA !== 'ok') telaBloqueio(LICENCA);
+else {
+  if (!location.hash) location.replace('#/inicio');
+  rotear();
+}
+try { navigator.storage?.persist?.(); } catch (e) {}
+// No PC (http://localhost) o modo offline fica desligado para as mudanças aparecerem na hora.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // procura versão nova ao abrir e toda vez que o app volta para a tela
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  let recarregou = false;
+  const tinhaControle = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (recarregou || !tinhaControle) return;
+    if (P.tocando || MET.on || TUN.on || $('.fundo')) { toast('Atualização pronta: feche e abra o app para ver'); return; }
+    recarregou = true; location.reload();
+  });
+}
+</script>
+</body>
+</html>
