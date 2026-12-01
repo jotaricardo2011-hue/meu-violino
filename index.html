@@ -89,6 +89,10 @@ textarea{min-height:88px;resize:none;line-height:1.5}
 .dica{color:var(--muted);margin:10px 0 16px;font-size:15.5px}
 .papel{background:#fbf6ec;border-radius:16px;padding:10px 8px;color:#221d16;overflow:hidden}
 .papel svg .tocando,.papel svg .tocando *{fill:#c0621a;stroke:#c0621a}
+.papel svg .tocando{animation:acende .35s ease-out}
+@keyframes acende{0%{fill:#ff9a3c;stroke:#ff9a3c}100%{fill:#c0621a;stroke:#c0621a}}
+.braco-svg .dot{transform-box:fill-box;transform-origin:center;animation:pulo .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pulo{0%{transform:scale(.55);opacity:.5}100%{transform:scale(1);opacity:1}}
 .controles{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));background:var(--bg);padding:12px 0 8px;margin-top:4px;z-index:3}
 .controles .btn{width:100%}
 .ajuste-som{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
@@ -250,7 +254,7 @@ function carregar() {
   try { db = JSON.parse(LS.get(CHAVE) || 'null'); } catch (e) { db = null; }
   if (!db || typeof db !== 'object') db = {};
   db.nome ??= ''; db.tema ??= 'dark'; db.feito ??= {}; db.vel ??= {}; db.tocadas ??= {}; db.ultima ??= null; db.ref ??= 440;
-  db.pref = { violino: true, piano: true, metro: false, contagem: true, repetir: false, dedos: true, braco: true, nomes: false, ...(db.pref || {}) };
+  db.pref = { violino: true, piano: true, marcar: true, metro: false, contagem: true, repetir: false, dedos: true, braco: true, nomes: false, ...(db.pref || {}) };
   db.met = { bpm: 72, tempos: 4, vol: .8, ...(db.met || {}) }; db.ultimoBackup ??= null;
 }
 function salvar() { db.v = 1; if (!LS.set(CHAVE, JSON.stringify(db))) toast('Não deu para salvar: a memória do aparelho está cheia'); }
@@ -342,8 +346,8 @@ function bracoSVG(m) {
   X.forEach((x, i) => { s += `<line x1="${x}" x2="${x}" y1="6" y2="${A + 4}" stroke="${i === cor ? '#f3d9b0' : '#cfc6b6'}" stroke-width="${2.6 - i * .45}"/><text x="${x}" y="${A + 19}" font-size="12" text-anchor="middle" fill="${i === cor ? '#e0a060' : '#9aa6b8'}">${CORDA_NOME[i]}</text>`; });
   if (m != null) {
     const p = posicao(m), x = X[p.c];
-    s += p.d <= 0 ? `<circle cx="${x}" cy="9" r="9" fill="none" stroke="#e0a060" stroke-width="3"/>`
-      : `<circle cx="${x}" cy="${Y(p.d)}" r="11.5" fill="#e0a060"/><text x="${x}" y="${Y(p.d) + 4.5}" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1208">${p.f}</text>`;
+    s += p.d <= 0 ? `<circle class="dot" cx="${x}" cy="9" r="9" fill="none" stroke="#e0a060" stroke-width="3"/>`
+      : `<circle class="dot" cx="${x}" cy="${Y(p.d)}" r="11.5" fill="#e0a060"/><text x="${x}" y="${Y(p.d) + 4.5}" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1208">${p.f}</text>`;
   }
   return s + '</svg>';
 }
@@ -395,6 +399,28 @@ function montarAbc(L) {
   if (pref().nomes) corpo += '\nw: ' + nomesDe(L.abc, L.k).join(' ');
   return `X:1\nM:${L.m}\nL:${L.l}\nQ:1/4=${qpmDe(L)}\nK:${L.k}\n%%MIDI program 40\n%%MIDI chordprog 0\n%%MIDI bassprog 0\n%%MIDI chordvol 52\n%%MIDI bassvol 58\n${corpo}`;
 }
+// Versão só para o som: com "Marcar notas", uma 2ª voz de piano toca a mesma melodia (sem acordes nem dedos).
+function abcDoSom(L) {
+  const cab = `X:1
+M:${L.m}
+L:${L.l}
+Q:1/4=${qpmDe(L)}
+K:${L.k}
+%%MIDI chordprog 0
+%%MIDI bassprog 0
+%%MIDI chordvol 52
+%%MIDI bassvol 58
+`;
+  if (!pref().marcar) return cab + `%%MIDI program 40
+${L.abc}`;
+  const semAcordes = L.abc.replace(/"[^"]*"/g, '');
+  return cab + `V:1
+%%MIDI program 40
+${L.abc}
+V:2
+%%MIDI program 0
+${semAcordes}`;
+}
 function desenhar(L) {
   const el = $('#partitura'); if (!el) return;
   const w = el.clientWidth || 340;
@@ -404,6 +430,7 @@ function desenhar(L) {
     wrap: { minSpacing: 1.4, maxSpacing: 2.4, preferredMeasuresPerLine: w < 480 ? 3 : 4 },
     clickListener: el => { if (P.tocando) return; const m = alturaDe(el); if (m == null) return; mostrarBraco(m); tocarNota(m); },
   })[0];
+  try { P.vis.setUpAudio({}); } catch (e) {} // preenche midiPitches das notas, usado pelo braço durante a música
 }
 function alturaDe(el) {
   if (el?.el_type !== 'note' || !el.pitches?.length) return null;
@@ -422,14 +449,28 @@ function botaoTocar(txt) {
   const b = $('#tocar'); if (!b) return;
   b.innerHTML = txt || (P.tocando ? `${IC.parar}Parar` : `${IC.play}Tocar`);
 }
+/* Separa as notas (cada uma com o seu ataque, "tá, tá, tá") e, com "Marcar notas", o piano toca junto o começo de cada nota.
+   Os tempos aqui são em semibreves: uma semínima vale 0.25. */
+function articular(trilhas) {
+  for (const t of trilhas) {
+    const notas = t.filter(n => n.pitch != null);
+    const melPiano = notas.length && notas.every(n => n.instrument === 'acoustic_grand_piano' && n.pitch >= 55);
+    for (const n of notas) {
+      if (n.instrument === 'violin') {
+        const dur = n.end - n.start; n.end = n.start + dur - Math.min(dur * 0.22, 1 / 24);
+        if (!pref().violino) n.volume = 0;
+      } else if (melPiano) n.volume = Math.round(n.volume * .62);
+    }
+  }
+}
 async function tocar() {
   const L = P.licao; if (!L || !P.vis) return;
   if (P.tocando) { parar(); return; }
-  if (!pref().violino && !pref().piano && !pref().metro) { toast('Ligue o violino, o piano ou o metrônomo'); return; }
+  if (!pref().violino && !pref().piano && !pref().marcar && !pref().metro) { toast('Ligue o violino, o piano ou o metrônomo'); return; }
   const a = ac(); P.tocando = true; botaoTocar(`${IC.parar}Carregando…`);
   try {
     const synth = new ABCJS.synth.CreateSynth();
-    await synth.init({ audioContext: a, visualObj: P.vis, options: { soundFontUrl: 'sons/', chordsOff: !pref().piano, voicesOff: !pref().violino } });
+    await synth.init({ audioContext: a, visualObj: ABCJS.parseOnly(abcDoSom(P.licao))[0], options: { soundFontUrl: 'sons/', chordsOff: !pref().piano, sequenceCallback: articular } });
     await synth.prime();
     if (!P.tocando) return;
     P.synth = synth;
@@ -504,7 +545,7 @@ function telaLicao(id) {
     <p class="dica">${esc(L.d)}</p>
     ${NOVAS[L.id].length ? `<div class="novas"><span>Notas novas</span>${NOVAS[L.id].map((n, k) => `<button class="nova" data-nv="${k}">${esc(nomeNota(n.m))}</button>`).join('')}</div>` : ''}
     <div class="ajuste-som">
-      <div class="chips">${chip('violino', 'Violino', IC.violino)}${chip('piano', 'Piano', IC.piano)}${chip('metro', 'Metrônomo', IC.metro)}${chip('contagem', 'Contagem', IC.conta)}${chip('repetir', 'Repetir', IC.repetir)}${chip('braco', 'Braço', IC.braco)}${chip('dedos', 'Dedos', IC.mao)}${chip('nomes', 'Nomes', IC.nomes)}</div>
+      <div class="chips">${chip('violino', 'Violino', IC.violino)}${chip('piano', 'Piano', IC.piano)}${chip('marcar', 'Marcar notas', IC.piano)}${chip('metro', 'Metrônomo', IC.metro)}${chip('contagem', 'Contagem', IC.conta)}${chip('repetir', 'Repetir', IC.repetir)}${chip('braco', 'Braço', IC.braco)}${chip('dedos', 'Dedos', IC.mao)}${chip('nomes', 'Nomes', IC.nomes)}</div>
       <div class="vel"><span>Velocidade</span><input type="range" id="vel" min="40" max="130" step="5" value="${vel}" aria-label="Velocidade"><b id="vel-txt">${vel}% · ${qpmDe(L)} bpm</b></div>
     </div>
     <div class="papel"><div id="partitura"></div></div>
