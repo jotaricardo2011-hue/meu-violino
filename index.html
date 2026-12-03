@@ -667,9 +667,17 @@ function escalaSVG(id, acesa) {
   }
   pts.forEach((pt, k) => { s += marcaDedo(pt, k === acesa ? 'dot' : '', k === acesa ? 7.4 : 5.4); });
   // nome das notas: corda de cima escreve acima, corda de baixo escreve abaixo
-  if (e.c.length === 2) pts.forEach((pt, k) => {
-    const cima = pt.p.c === e.c[0], on = k === acesa;
-    s += `<text x="${pt.x}" y="${cima ? pt.y - (k === acesa ? 10 : 8) : pt.y + (k === acesa ? 15.5 : 13.5)}" font-size="7.6" font-weight="600" text-anchor="middle" fill="${on ? '#ffd27a' : '#fff'}" stroke="#14100b" stroke-width="2.2" paint-order="stroke">${e.n[k]}</text>`;
+  // nome de todas as notas: acima ou abaixo da bolinha, onde não bater em outra bolinha nem em outro nome
+  const postos = [], cTopo = Math.min(...e.c), cBase = Math.max(...e.c);
+  pts.forEach((pt, k) => {
+    const on = k === acesa, cima = { x: pt.x, y: pt.y - (on ? 10 : 8), a: 'middle' }, baixo = { x: pt.x, y: pt.y + (on ? 15.5 : 13.5), a: 'middle' };
+    const ordem = pt.p.c === cBase && pt.p.c !== cTopo ? [baixo, cima] : [cima, baixo];
+    ordem.push({ x: pt.x - 9, y: pt.y + 2.8, a: 'end' }, { x: pt.x + 9, y: pt.y + 2.8, a: 'start' });
+    const livre = c => { const cx = c.a === 'middle' ? c.x : c.a === 'end' ? c.x - 8 : c.x + 8, cy = c.y - 2.8;
+      return pts.every((o, i) => i === k || Math.abs(o.x - cx) > 12 || Math.abs(o.y - cy) > 8.5) && postos.every(p => Math.abs(p.x - cx) > 17 || Math.abs(p.y - cy) > 8); };
+    const c = ordem.find(livre) || ordem[0];
+    postos.push({ x: c.a === 'middle' ? c.x : c.a === 'end' ? c.x - 8 : c.x + 8, y: c.y - 2.8 });
+    s += `<text x="${c.x}" y="${c.y}" font-size="7.6" font-weight="600" text-anchor="${c.a}" fill="${on ? '#ffd27a' : '#fff'}" stroke="#14100b" stroke-width="2.2" paint-order="stroke">${e.n[k]}</text>`;
   });
   if (acesa >= 0) { const pt = pts[acesa]; s = s.replace('class="dot"', `class="dot" style="filter:drop-shadow(0 0 3px ${COR_CORDA[pt.p.c]})"`); }
   return s + '</svg>';
