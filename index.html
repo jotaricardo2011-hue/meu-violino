@@ -395,11 +395,13 @@ function bracoSVG(m) {
     const pt = pontoNota(m), x2 = Math.min(pt.x, VB.xn), cor = COR_CORDA[pt.p.c];
     // a parte da corda que vibra: do dedo (ou da pestana) até o cavalete
     s += `<line class="vibra" x1="530" y1="${sy(pt.p.c, 530)}" x2="${x2}" y2="${sy(pt.p.c, x2)}" stroke="${cor}" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 2.5px ${cor})"/>`;
+    // nota sem fita (dedo recuado ou esticado): risca uma fita tracejada no lugar exato
+    if ([1, 3, 6].includes(pt.p.d)) s += `<line x1="${pt.x}" x2="${pt.x}" y1="${sy(0, pt.x) - 6}" y2="${sy(3, pt.x) + 6}" stroke="${cor}" stroke-width="2.4" stroke-dasharray="3 2.2" opacity=".9"/><text x="${pt.x}" y="153" font-size="7" font-weight="700" text-anchor="middle" fill="${cor}" stroke="#e6e6e6" stroke-width="2" paint-order="stroke">sem fita</text>`;
     s += marcaDedo(pt, 'dot', 7.2);
   }
   return s + '</svg>';
 }
-const LUGAR = ['', 'colado na pestana, antes da fita 1', 'na fita 1', 'entre as fitas 1 e 2, colado no 1', 'na fita 2', 'na fita 3', 'entre as fitas 3 e 4'];
+const LUGAR = ['', 'sem fita: antes da fita 1, perto da pestana', 'na fita 1', 'sem fita: entre as fitas 1 e 2, colado no 1', 'na fita 2', 'na fita 3', 'sem fita: no meio entre as fitas 3 e 4'];
 function descreve(m) {
   const p = posicao(m), n = nomeNota(m);
   if (p.d <= 0) return `${n} · corda ${CORDA_NOME[p.c]} solta`;
