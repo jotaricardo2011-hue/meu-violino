@@ -372,8 +372,9 @@ const dedoDe = m => DEDO_FIXO[m] ?? dedo(m);
 function posicao(m) { const c = m < 62 ? 0 : m < 69 ? 1 : m < 76 ? 2 : 3; return { c, d: m - CORDA_BASE[c], f: dedoDe(m) }; }
 /* foto do violino deitado (braco.webp = recorte x 500..870, y 120..240 da foto original de 914x352).
    Coordenadas na foto original: cavalete x 237.5, pestana x 765; Sol em cima, Mi embaixo. */
-const VB = { xb: 237.5, xn: 765, yb: [158.7, 179.5, 198.7, 218.7], yn: [171, 181, 191, 202.5] };
-const sy = (c, x) => VB.yb[c] + (x - VB.xb) / (VB.xn - VB.xb) * (VB.yn[c] - VB.yb[c]);
+// altura de cada corda medida na foto em x = 545 e x = 760 (pestana em x = 765)
+const VB = { x0: 545, x1: 760, xn: 765, y0: [166, 180, 194, 207.5], y1: [172, 181, 190, 199] };
+const sy = (c, x) => VB.y0[c] + (x - VB.x0) / (VB.x1 - VB.x0) * (VB.y1[c] - VB.y0[c]);
 // x de cada semitom acima da corda solta (as fitas da foto: 1 = 720.5, 2 = 664.5, 3 = 644.5, 4 = 592)
 const XD = [781, 745, 720.5, 692, 664.5, 644.5, 618, 592], FITAS = [[720.5, '1'], [664.5, '2'], [644.5, '3'], [592, '4']];
 const COR_CORDA = ['#ff9f43', '#4cd98a', '#4da3ff', '#c48bff'];
@@ -398,11 +399,11 @@ function bracoSVG(m) {
   }
   return s + '</svg>';
 }
+const LUGAR = ['', 'colado na pestana, antes da fita 1', 'na fita 1', 'entre as fitas 1 e 2, colado no 1', 'na fita 2', 'na fita 3', 'entre as fitas 3 e 4'];
 function descreve(m) {
   const p = posicao(m), n = nomeNota(m);
   if (p.d <= 0) return `${n} · corda ${CORDA_NOME[p.c]} solta`;
-  const extra = p.f !== dedo(m) ? '' : p.d === 3 ? ', colado no 1' : p.d === 4 ? ', colado no 3' : p.d === 1 ? ', colado na pestana' : '';
-  return `${n} · dedo ${p.f}${extra} · corda ${CORDA_NOME[p.c]}`;
+  return `${n} · dedo ${p.f} · corda ${CORDA_NOME[p.c]} · ${LUGAR[p.d] || 'na fita 4'}`;
 }
 function mostrarBraco(m) { const b = $('#braco'); if (!b) return; b.innerHTML = bracoSVG(m); $('#braco-info').textContent = m == null ? 'Toque numa nota da partitura para ver o dedo' : descreve(m); }
 const NOME_ARQ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
