@@ -163,6 +163,13 @@ body.bloq .abas,body.bloq .topo{display:none}
 .bloqueio p{color:var(--muted);max-width:340px;margin-bottom:8px}
 .esc-box{background:#0b0f15;border-radius:16px;padding:12px 10px 10px;margin-bottom:14px}
 .esc-svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;border-radius:12px}
+.esc-tons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 10px}
+.esc-tons button{padding:8px 2px;border-radius:10px;background:#151b25;color:var(--muted);font-size:14px;font-weight:500}
+.esc-tons button.on{background:var(--pri);color:#1a1208}
+.esc-nomes{display:flex;justify-content:space-between;gap:2px;margin:8px 2px 0}
+.esc-nomes span{flex:1;display:flex;flex-direction:column;align-items:center;padding:4px 0;border-radius:8px;cursor:pointer}
+.esc-nomes b{font-size:12.5px;font-weight:600;color:#e8e2d6}.esc-nomes i{font-style:normal;font-size:11px;color:#9aa6b8}
+.esc-nomes span.on{background:#2a2112}.esc-nomes span.on b{color:#ffd27a}
 .esc-dica{color:#9aa6b8;font-size:14px;margin:8px 4px 0;line-height:1.5}
 .esc-leg{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:#9aa6b8;margin-top:6px;flex-wrap:wrap}
 .esc-leg span{display:flex;align-items:center;gap:6px}.esc-leg i{width:18px;height:3px;border-radius:2px;display:inline-block}
@@ -299,6 +306,7 @@ const ROTAS = [
 const ABA_DE = h => h.startsWith('#/licao') ? 'licoes' : h.startsWith('#/ajustes') ? 'inicio' : h.slice(2).split(/[/?]/)[0];
 function rotear() {
   passos++;
+  GRAFIA = {}; DEDO_FIXO = {};
   parar(); escParar(); if (TUN.on) afDesligar(); try { TUN.fonte?.stop(); } catch (e) {}
   const h = location.hash || '#/inicio';
   for (const [re, fn] of ROTAS) {
@@ -326,14 +334,23 @@ async function amostra(inst, nome) {
 }
 
 /* ================= digitação automática (1ª posição) ================= */
-const ARMADURA = { C: {}, G: { F: 1 }, D: { F: 1, C: 1 }, A: { F: 1, C: 1, G: 1 }, E: { F: 1, C: 1, G: 1, D: 1 }, F: { B: -1 } };
+const QTD_ACID = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, 'C#': 7, F: -1, Bb: -2, Eb: -3, Ab: -4, Db: -5, Gb: -6, Cb: -7 };
+function armadura(k) { const n = QTD_ACID[k] || 0, ordem = n > 0 ? 'FCGDAEB' : 'BEADGCF', r = {}; for (let i = 0; i < Math.abs(n); i++) r[ordem[i]] = Math.sign(n); return r; }
+const LETRAS = 'CDEFGAB', NOME_LETRA = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+const nomeGrafado = (L, a) => NOME_LETRA[L] + (a > 0 ? '♯' : a < 0 ? '♭' : '');
+// nome de cada nota como está escrita na lição (Si♭ numa escala com bemóis, Lá♯ numa com sustenidos)
+function grafiaDe(abc, tom) {
+  const arm = armadura(tom), g = {};
+  varrer(abc, tom, (m, tok) => { const [, ac, l] = tok.match(/(\^|_|=)?([A-Ga-g])/), L = l.toUpperCase(); g[m] ??= nomeGrafado(L, ac ? (ac === '^' ? 1 : ac === '_' ? -1 : 0) : (arm[L] || 0)); });
+  return g;
+}
 const BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 function dedo(m) {
   const corda = m < 62 ? 55 : m < 69 ? 62 : m < 76 ? 69 : 76, d = m - corda;
   return d <= 0 ? 0 : d <= 2 ? 1 : d <= 4 ? 2 : d <= 6 ? 3 : 4;
 }
 function varrer(abc, tom, fn) {
-  const arm = ARMADURA[tom] || {};
+  const arm = armadura(tom);
   return abc.replace(/("[^"]*"|![^!]*!)|(\^|_|=)?([A-Ga-g])([,']*)/g, (s, pulo, acid, letra, oit) => {
     if (pulo) return s;
     const L = letra.toUpperCase();
@@ -343,14 +360,16 @@ function varrer(abc, tom, fn) {
     return fn(m, s) ?? s;
   });
 }
-function comDedos(abc, tom) { let ant = null; return varrer(abc, tom, (m, s) => { const out = m === ant ? s : `!${dedo(m)}!${s}`; ant = m; return out; }); }
+function comDedos(abc, tom) { let ant = null; return varrer(abc, tom, (m, s) => { const out = m === ant ? s : `!${dedoDe(m)}!${s}`; ant = m; return out; }); }
 function nomesDe(abc, tom) { const r = []; varrer(abc, tom, m => { r.push(nomeNota(m)); }); return r; }
 
 /* ================= braço do violino ================= */
 const CORDA_BASE = [55, 62, 69, 76], CORDA_NOME = ['Sol', 'Ré', 'Lá', 'Mi'];
 const NOMES = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
-const nomeNota = m => NOMES[((m % 12) + 12) % 12];
-function posicao(m) { const c = m < 62 ? 0 : m < 69 ? 1 : m < 76 ? 2 : 3; return { c, d: m - CORDA_BASE[c], f: dedo(m) }; }
+let GRAFIA = {}, DEDO_FIXO = {}; // valem só na tela aberta (lição ou escalas)
+const nomeNota = m => GRAFIA[m] ?? NOMES[((m % 12) + 12) % 12];
+const dedoDe = m => DEDO_FIXO[m] ?? dedo(m);
+function posicao(m) { const c = m < 62 ? 0 : m < 69 ? 1 : m < 76 ? 2 : 3; return { c, d: m - CORDA_BASE[c], f: dedoDe(m) }; }
 /* foto do violino deitado (braco.webp = recorte x 500..870, y 120..240 da foto original de 914x352).
    Coordenadas na foto original: cavalete x 237.5, pestana x 765; Sol em cima, Mi embaixo. */
 const VB = { xb: 237.5, xn: 765, yb: [158.7, 179.5, 198.7, 218.7], yn: [171, 181, 191, 202.5] };
@@ -382,7 +401,7 @@ function bracoSVG(m) {
 function descreve(m) {
   const p = posicao(m), n = nomeNota(m);
   if (p.d <= 0) return `${n} · corda ${CORDA_NOME[p.c]} solta`;
-  const extra = p.d === 3 ? ', colado no 1' : p.d === 4 ? ', colado no 3' : p.d === 1 ? ', colado na pestana' : '';
+  const extra = p.f !== dedo(m) ? '' : p.d === 3 ? ', colado no 1' : p.d === 4 ? ', colado no 3' : p.d === 1 ? ', colado na pestana' : '';
   return `${n} · dedo ${p.f}${extra} · corda ${CORDA_NOME[p.c]}`;
 }
 function mostrarBraco(m) { const b = $('#braco'); if (!b) return; b.innerHTML = bracoSVG(m); $('#braco-info').textContent = m == null ? 'Toque numa nota da partitura para ver o dedo' : descreve(m); }
@@ -412,7 +431,7 @@ function cartaoNota(L, nv) {
     <div class="braco-box">${bracoSVG(nv.m)}</div>
     <p style="margin:8px 0 16px;text-align:center;font-weight:500">${esc(descreve(nv.m))}</p>
     <div class="bts"><button class="btn" data-r="0">Fechar</button><button class="btn pri" id="ouvir">${IC.play}Ouvir</button></div>`);
-  ABCJS.renderAbc($('#nota-pauta', f), `X:1\nL:1/4\nK:${L.k}\n!${dedo(nv.m)}!${nv.tok}4 |]\nw: ${nomeNota(nv.m)}`, { foregroundColor: '#221d16', responsive: 'resize', staffwidth: 200, paddingtop: 4, paddingbottom: 4 });
+  ABCJS.renderAbc($('#nota-pauta', f), `X:1\nL:1/4\nK:${L.k}\n!${dedoDe(nv.m)}!${nv.tok}4 |]\nw: ${nomeNota(nv.m)}`, { foregroundColor: '#221d16', responsive: 'resize', staffwidth: 200, paddingtop: 4, paddingbottom: 4 });
   $('#ouvir', f).onclick = () => tocarNota(nv.m);
   f.addEventListener('click', e => { if (e.target === f || e.target.closest('[data-r]')) f.remove(); });
   tocarNota(nv.m);
@@ -572,6 +591,8 @@ function chip(k, rot, ic) { return `<button class="chip ${pref()[k] ? 'on' : ''}
 function telaLicao(id) {
   const L = licao(id); if (!L) { location.replace('#/licoes'); return; }
   db.ultima = id; salvar(); P.licao = L;
+  GRAFIA = grafiaDe(L.abc, L.k);
+  { const ed = ESCALA_DA_LICAO[L.id]; DEDO_FIXO = ed ? Object.fromEntries(ESCALAS[ed].m.map((m, i) => [m, ESCALAS[ed].f[i]])) : {}; }
   const i = LICOES.indexOf(L), prox = LICOES[i + 1], ant = LICOES[i - 1], vel = db.vel[L.id] || 100;
   const t = tela(L.t, `<div class="mini" style="margin-top:2px">${unid(L.un).pasta ? 'Pasta ' + esc(unid(L.un).t) : 'Unidade ' + L.un} · ${esc(L.o)}</div>
     <p class="dica">${esc(L.d)}</p>
@@ -604,13 +625,35 @@ function telaLicao(id) {
 
 /* ---------- escalas ---------- */
 // Cada escala: duas cordas (índices em CORDA_NOME), 8 notas em ordem (MIDI). Desenho dos dedos: 0, 1, 2 colado no 3.
-const ESCALAS = {
-  sol: { t: 'Sol maior', k: 'G', c: [0, 1], m: [55, 57, 59, 60, 62, 64, 66, 67], d: 'Cordas Sol e Ré. Nas duas cordas o dedo 2 fica colado no 3 (Si–Dó e Fá♯–Sol).' },
-  re: { t: 'Ré maior', k: 'D', c: [1, 2], m: [62, 64, 66, 67, 69, 71, 73, 74], d: 'Cordas Ré e Lá. O mesmo desenho de dedos da escala de Sol, uma corda acima: 2 colado no 3 (Fá♯–Sol e Dó♯–Ré).' },
-  la: { t: 'Lá maior', k: 'A', c: [2, 3], m: [69, 71, 73, 74, 76, 78, 80, 81], d: 'Cordas Lá e Mi. De novo o mesmo desenho: 0, 1, 2 colado no 3 (Dó♯–Ré e Sol♯–Lá).' },
+// As 12 escalas maiores, uma oitava em 1ª posição. [id, letra, acidente, tom ABC, nota inicial MIDI]
+const TONS = [['do', 'C', 0, 'C', 60], ['reb', 'D', -1, 'Db', 61], ['re', 'D', 0, 'D', 62], ['mib', 'E', -1, 'Eb', 63], ['mi', 'E', 0, 'E', 64], ['fa', 'F', 0, 'F', 65],
+  ['fas', 'F', 1, 'F#', 66], ['sol', 'G', 0, 'G', 55], ['lab', 'A', -1, 'Ab', 56], ['la', 'A', 0, 'A', 69], ['sib', 'B', -1, 'Bb', 58], ['si', 'B', 0, 'B', 59]];
+const DICA_ESC = {
+  sol: 'Cordas Sol e Ré. Nas duas cordas o dedo 2 fica colado no 3 (Si–Dó e Fá♯–Sol).',
+  re: 'Cordas Ré e Lá. O mesmo desenho de dedos da escala de Sol, uma corda acima: 2 colado no 3 (Fá♯–Sol e Dó♯–Ré).',
+  la: 'Cordas Lá e Mi. De novo o mesmo desenho: 0, 1, 2 colado no 3 (Dó♯–Ré e Sol♯–Lá).',
 };
-const ESCALA_DA_LICAO = { 'u2-escala': 'la', 'u4-escala': 're', 'u5-escala': 'sol' };
-function escPontos(id) { return ESCALAS[id].m.map(pontoNota); }
+const ESCALAS = Object.fromEntries(TONS.map(([id, L0, a0, k, m0]) => {
+  const i0 = LETRAS.indexOf(L0), ABERTA = 'GDAE', ult = {};
+  const ns = [0, 2, 4, 5, 7, 9, 11, 12].map((p, g) => { const L = LETRAS[(i0 + g) % 7], m = m0 + p, a = ((m - BASE[L]) % 12 + 18) % 12 - 6; return { m, L, a }; });
+  // dedo pela letra (cada dedo tem a sua letra em cada corda) e sempre subindo dentro da mesma corda
+  const f = ns.map(nt => {
+    const c = nt.m < 62 ? 0 : nt.m < 69 ? 1 : nt.m < 76 ? 2 : 3; if (nt.m === CORDA_BASE[c]) return 0;
+    let d = Math.max(1, (LETRAS.indexOf(nt.L) - LETRAS.indexOf(ABERTA[c]) + 7) % 7);
+    if (ult[c] != null && d <= ult[c]) d = ult[c] + 1;
+    return ult[c] = Math.min(d, 4);
+  });
+  const c = [...new Set(ns.map(nt => nt.m < 62 ? 0 : nt.m < 69 ? 1 : nt.m < 76 ? 2 : 3))];
+  const q = QTD_ACID[k], acid = Object.keys(armadura(k)).map(L => nomeGrafado(L, Math.sign(q)));
+  const cordas = c.map(i => CORDA_NOME[i]), txtCordas = cordas.length > 1 ? cordas.slice(0, -1).join(', ') + ' e ' + cordas.at(-1) : cordas[0];
+  const txtArm = !q ? 'sem sustenidos nem bemóis' : `${acid.length} ${q > 0 ? (acid.length > 1 ? 'sustenidos' : 'sustenido') : (acid.length > 1 ? 'bemóis' : 'bemol')} (${acid.join(', ')})`;
+  return [id, { t: nomeGrafado(L0, a0) + ' maior', k, c, m: ns.map(nt => nt.m), n: ns.map(nt => nomeGrafado(nt.L, nt.a)), f,
+    d: DICA_ESC[id] || `Cordas ${txtCordas}. Armadura: ${txtArm}. Repare nos dedos colados e confira cada nota no braço.` }];
+}));
+const ESCALA_DA_LICAO = { 'u2-escala': 'la', 'u4-escala': 're', 'u5-escala': 'sol', ...Object.fromEntries(TONS.filter(t => !['la', 're', 'sol'].includes(t[0])).map(t => ['esc-' + t[0], t[0]])) };
+function escPontos(id) { const e = ESCALAS[id]; return e.m.map((m, i) => { const pt = pontoNota(m); pt.p = { ...pt.p, f: e.f[i] }; return pt; }); }
+function escNomes(id, k) { return `<div class="esc-nomes">${ESCALAS[id].n.map((n, i) => `<span data-k="${i}" class="${i === k ? 'on' : ''}"><b>${n}</b><i>${ESCALAS[id].f[i]}</i></span>`).join('')}</div>`; }
+const escDesenho = (id, k) => escalaSVG(id, k) + escNomes(id, k);
 function escalaSVG(id, acesa) {
   const e = ESCALAS[id], pts = escPontos(id);
   let s = `<svg viewBox="570 146 222 82" class="esc-svg" role="img" aria-label="Escala de ${e.t} no braço do violino">${FOTO}`;
@@ -623,26 +666,26 @@ function escalaSVG(id, acesa) {
   }
   pts.forEach((pt, k) => { s += marcaDedo(pt, k === acesa ? 'dot' : '', k === acesa ? 7.4 : 5.4); });
   // nome das notas: corda de cima escreve acima, corda de baixo escreve abaixo
-  pts.forEach((pt, k) => {
+  if (e.c.length === 2) pts.forEach((pt, k) => {
     const cima = pt.p.c === e.c[0], on = k === acesa;
-    s += `<text x="${pt.x}" y="${cima ? pt.y - (k === acesa ? 10 : 8) : pt.y + (k === acesa ? 15.5 : 13.5)}" font-size="7.6" font-weight="600" text-anchor="middle" fill="${on ? '#ffd27a' : '#fff'}" stroke="#14100b" stroke-width="2.2" paint-order="stroke">${nomeNota(pt.m)}</text>`;
+    s += `<text x="${pt.x}" y="${cima ? pt.y - (k === acesa ? 10 : 8) : pt.y + (k === acesa ? 15.5 : 13.5)}" font-size="7.6" font-weight="600" text-anchor="middle" fill="${on ? '#ffd27a' : '#fff'}" stroke="#14100b" stroke-width="2.2" paint-order="stroke">${e.n[k]}</text>`;
   });
   if (acesa >= 0) { const pt = pts[acesa]; s = s.replace('class="dot"', `class="dot" style="filter:drop-shadow(0 0 3px ${COR_CORDA[pt.p.c]})"`); }
   return s + '</svg>';
 }
 const ESC = { id: 'la', timers: [] };
-function escParar() { ESC.timers.forEach(clearTimeout); ESC.timers = []; const b = $('#esc-tocar'); if (b) b.innerHTML = `${IC.play}Tocar a escala`; const d = $('#esc-diag'); if (d) d.innerHTML = escalaSVG(ESC.id, -1); }
+function escParar() { ESC.timers.forEach(clearTimeout); ESC.timers = []; const b = $('#esc-tocar'); if (b) b.innerHTML = `${IC.play}Tocar a escala`; const d = $('#esc-diag'); if (d) d.innerHTML = escDesenho(ESC.id, -1); }
 function escTocar() {
   if (ESC.timers.length) { escParar(); return; }
   const e = ESCALAS[ESC.id], seq = [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0], passo = 60 / (db.met.bpm || 72) * 1000;
   $('#esc-tocar').innerHTML = `${IC.parar}Parar`;
-  seq.forEach((k, i) => ESC.timers.push(setTimeout(() => { $('#esc-diag').innerHTML = escalaSVG(ESC.id, k); tocarNota(e.m[k]); }, i * passo)));
+  seq.forEach((k, i) => ESC.timers.push(setTimeout(() => { $('#esc-diag').innerHTML = escDesenho(ESC.id, k); tocarNota(e.m[k]); }, i * passo)));
   ESC.timers.push(setTimeout(escParar, seq.length * passo + 300));
 }
 function telaEscalas() {
-  const t = tela('Escalas', `<p class="muted" style="margin-top:2px">Todas as notas da escala no braço do violino, com o número do dedo. Toque em uma nota do desenho para ouvir.</p>
-    <div class="sub" style="margin:14px 0 6px">${Object.entries(ESCALAS).map(([id, e]) => `<button data-esc="${id}" class="${id === ESC.id ? 'on' : ''}">${e.t}</button>`).join('')}</div>
-    <div class="esc-box"><div id="esc-diag">${escalaSVG(ESC.id, -1)}</div>
+  const t = tela('Escalas', `<p class="muted" style="margin-top:2px">As 12 escalas maiores no braço do violino, com o número do dedo. Toque em uma nota do desenho para ouvir.</p>
+    <div class="esc-tons">${Object.entries(ESCALAS).map(([id, e]) => `<button data-esc="${id}" class="${id === ESC.id ? 'on' : ''}">${e.t}</button>`).join('')}</div>
+    <div class="esc-box"><div id="esc-diag">${escDesenho(ESC.id, -1)}</div>
       <div class="esc-leg"><span><i style="background:#5fd39a"></i>tom: dedos separados</span><span><i style="background:#ff8a6a"></i>semitom: colados</span></div>
       <p class="esc-dica" id="esc-dica">${esc(ESCALAS[ESC.id].d)}</p></div>
     <div class="campo" style="margin-top:4px"><span>Velocidade: ${db.met.bpm} batidas por minuto (muda no Metrônomo)</span></div>
@@ -652,10 +695,11 @@ function telaEscalas() {
   $$('[data-esc]', t).forEach(b => b.onclick = () => { escParar(); ESC.id = b.dataset.esc; telaEscalas(); });
   $('#esc-tocar', t).onclick = escTocar;
   $('#esc-diag', t).onclick = e => {
+    const sp = e.target.closest('[data-k]'); if (sp) { const k = +sp.dataset.k; $('#esc-diag').innerHTML = escDesenho(ESC.id, k); tocarNota(ESCALAS[ESC.id].m[k]); return; }
     const svgEl = $('#esc-diag svg'), r = svgEl.getBoundingClientRect(), x = 570 + (e.clientX - r.left) / r.width * 222, y = 146 + (e.clientY - r.top) / r.height * 82;
     let melhor = -1, dist = 11;
     escPontos(ESC.id).forEach((pt, k) => { const dd = Math.hypot(pt.x - x, pt.y - y); if (dd < dist) { dist = dd; melhor = k; } });
-    if (melhor >= 0) { $('#esc-diag').innerHTML = escalaSVG(ESC.id, melhor); tocarNota(ESCALAS[ESC.id].m[melhor]); }
+    if (melhor >= 0) { $('#esc-diag').innerHTML = escDesenho(ESC.id, melhor); tocarNota(ESCALAS[ESC.id].m[melhor]); }
   };
 }
 
