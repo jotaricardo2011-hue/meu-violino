@@ -145,8 +145,10 @@ input[type=range]{accent-color:var(--pri)}
 .ab-txt span{display:block;margin-top:26px;color:#8b7b5c;font-size:14px;animation:pisca 1.6s ease-in-out infinite}
 @keyframes pisca{50%{opacity:.35}}
 .braco-box{background:#0b0f15;border-radius:14px;padding:8px 6px 6px;margin-bottom:10px}
-.braco-svg{display:block;height:104px;width:auto;max-width:100%;margin:0 auto}
-.janela .braco-svg{height:150px}
+.braco-svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;border-radius:10px}
+.braco-svg .vibra{animation:vibra .06s linear 10}
+@keyframes vibra{0%,100%{transform:translateY(0)}25%{transform:translateY(-.9px)}75%{transform:translateY(.9px)}}
+
 .braco-info{text-align:center;font-size:13.5px;font-weight:500;color:#e0a060;min-height:20px;margin-top:2px}
 .novas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 16px}
 .novas span{font-size:13px;color:var(--muted);margin-right:2px}
@@ -160,7 +162,7 @@ body.bloq .abas,body.bloq .topo{display:none}
 .bloqueio h2{font:500 32px/1.1 Lora,Georgia,serif}
 .bloqueio p{color:var(--muted);max-width:340px;margin-bottom:8px}
 .esc-box{background:#0b0f15;border-radius:16px;padding:12px 10px 10px;margin-bottom:14px}
-.esc-svg{display:block;width:100%;max-width:330px;height:auto;margin:0 auto}
+.esc-svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;border-radius:12px}
 .esc-dica{color:#9aa6b8;font-size:14px;margin:8px 4px 0;line-height:1.5}
 .esc-leg{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:#9aa6b8;margin-top:6px;flex-wrap:wrap}
 .esc-leg span{display:flex;align-items:center;gap:6px}.esc-leg i{width:18px;height:3px;border-radius:2px;display:inline-block}
@@ -349,15 +351,31 @@ const CORDA_BASE = [55, 62, 69, 76], CORDA_NOME = ['Sol', 'Ré', 'Lá', 'Mi'];
 const NOMES = ['Dó', 'Dó♯', 'Ré', 'Ré♯', 'Mi', 'Fá', 'Fá♯', 'Sol', 'Sol♯', 'Lá', 'Lá♯', 'Si'];
 const nomeNota = m => NOMES[((m % 12) + 12) % 12];
 function posicao(m) { const c = m < 62 ? 0 : m < 69 ? 1 : m < 76 ? 2 : 3; return { c, d: m - CORDA_BASE[c], f: dedo(m) }; }
+/* foto do violino deitado (braco.webp = recorte x 500..870, y 120..240 da foto original de 914x352).
+   Coordenadas na foto original: cavalete x 237.5, pestana x 765; Sol em cima, Mi embaixo. */
+const VB = { xb: 237.5, xn: 765, yb: [158.7, 179.5, 198.7, 218.7], yn: [171, 181, 191, 202.5] };
+const sy = (c, x) => VB.yb[c] + (x - VB.xb) / (VB.xn - VB.xb) * (VB.yn[c] - VB.yb[c]);
+// x de cada semitom acima da corda solta (as fitas da foto: 1 = 720.5, 2 = 664.5, 3 = 644.5, 4 = 592)
+const XD = [781, 745, 720.5, 692, 664.5, 644.5, 618, 592], FITAS = [[720.5, '1'], [664.5, '2'], [644.5, '3'], [592, '4']];
+const COR_CORDA = ['#ff9f43', '#4cd98a', '#4da3ff', '#c48bff'];
+const FOTO = '<image href="braco.webp" x="500" y="120" width="370" height="120" preserveAspectRatio="none"/>';
+function pontoNota(m) { const p = posicao(m), x = XD[Math.max(0, p.d)]; return { m, p, x, y: sy(p.c, x) }; }
+function marcaDedo(pt, cls, r) {
+  const cor = COR_CORDA[pt.p.c];
+  return pt.p.d <= 0
+    ? `<circle class="${cls}" cx="${pt.x}" cy="${pt.y}" r="${r}" fill="#10141b" stroke="${cor}" stroke-width="2"/><text x="${pt.x}" y="${pt.y + r * .45}" font-size="${r * 1.25}" font-weight="700" text-anchor="middle" fill="${cor}">0</text>`
+    : `<circle class="${cls}" cx="${pt.x}" cy="${pt.y}" r="${r}" fill="${cor}" stroke="#fff" stroke-width="1.2"/><text x="${pt.x}" y="${pt.y + r * .45}" font-size="${r * 1.3}" font-weight="700" text-anchor="middle" fill="#0d1117">${pt.p.f}</text>`;
+}
 function bracoSVG(m) {
-  const X = [75, 125, 175, 225], Y = d => 14 + d * 15, A = 124, cor = m == null ? -1 : posicao(m).c;
-  let s = `<svg viewBox="0 0 300 ${A + 22}" class="braco-svg" role="img" aria-label="Braço do violino"><rect x="45" y="4" width="210" height="${A}" rx="8" fill="#241b12"/><rect x="45" y="4" width="210" height="7" fill="#d9cbb3"/>`;
-  [[2, '1'], [4, '2'], [5, '3']].forEach(([d, n]) => { s += `<line x1="45" x2="255" y1="${Y(d)}" y2="${Y(d)}" stroke="#4a3a28" stroke-width="2"/><text x="26" y="${Y(d) + 4}" font-size="12" fill="#9aa6b8">${n}</text>`; });
-  X.forEach((x, i) => { s += `<line x1="${x}" x2="${x}" y1="6" y2="${A + 4}" stroke="${i === cor ? '#f3d9b0' : '#cfc6b6'}" stroke-width="${2.6 - i * .45}"/><text x="${x}" y="${A + 19}" font-size="12" text-anchor="middle" fill="${i === cor ? '#e0a060' : '#9aa6b8'}">${CORDA_NOME[i]}</text>`; });
+  const ativa = m == null ? -1 : posicao(m).c;
+  let s = `<svg viewBox="508 132 350 96" class="braco-svg" role="img" aria-label="Braço do violino">${FOTO}`;
+  FITAS.forEach(([x, n]) => { s += `<text x="${x}" y="153" font-size="8.5" font-weight="700" text-anchor="middle" fill="#5b5f66">${n}</text>`; });
+  CORDA_NOME.forEach((n, c) => { s += `<text x="512" y="${sy(c, 512) + 2.6}" font-size="7.5" font-weight="700" fill="${c === ativa ? COR_CORDA[c] : '#fff'}" stroke="#2a1608" stroke-width="2.2" paint-order="stroke">${n}</text>`; });
   if (m != null) {
-    const p = posicao(m), x = X[p.c];
-    s += p.d <= 0 ? `<circle class="dot" cx="${x}" cy="9" r="9" fill="none" stroke="#e0a060" stroke-width="3"/>`
-      : `<circle class="dot" cx="${x}" cy="${Y(p.d)}" r="11.5" fill="#e0a060"/><text x="${x}" y="${Y(p.d) + 4.5}" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1208">${p.f}</text>`;
+    const pt = pontoNota(m), x2 = Math.min(pt.x, VB.xn), cor = COR_CORDA[pt.p.c];
+    // a parte da corda que vibra: do dedo (ou da pestana) até o cavalete
+    s += `<line class="vibra" x1="530" y1="${sy(pt.p.c, 530)}" x2="${x2}" y2="${sy(pt.p.c, x2)}" stroke="${cor}" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 2.5px ${cor})"/>`;
+    s += marcaDedo(pt, 'dot', 7.2);
   }
   return s + '</svg>';
 }
@@ -526,6 +544,7 @@ function fimDaMusica() {
 /* ================= telas ================= */
 const licao = id => LICOES.find(l => l.id === id);
 const feitas = () => LICOES.filter(l => db.feito[l.id]).length;
+const unid = n => UNIDADES.find(u => u.n === n), rotUn = n => unid(n).pasta ? 'Pasta' : 'Unidade ' + n;
 function proxima() { return LICOES.find(l => !db.feito[l.id]) || LICOES[LICOES.length - 1]; }
 
 function telaInicio() {
@@ -535,7 +554,7 @@ function telaInicio() {
   tela('', `<div class="ola com-clave"><div><h2>${saud}${db.nome ? ', ' + esc(db.nome) : ''}</h2><p>Vamos estudar violino hoje?</p></div><img class="clave" src="clave.webp" alt=""></div>
     <div class="progresso"><div class="barra"><i style="width:${Math.round(n / tot * 100)}%"></i></div><p class="muted">${n} de ${tot} lições estudadas</p></div>
     <div class="rot">${n === tot ? 'Você concluiu o volume 1' : 'Continuar'}</div>
-    <a class="cartao" href="#/licao/${atual.id}"><div class="info"><div class="mini">Unidade ${atual.un} · ${esc(UNIDADES[atual.un - 1].t)}</div><div class="t serif">${esc(atual.t)}</div><div class="s">${esc(atual.o)}</div></div><span class="play-redondo">${IC.play}</span></a>
+    <a class="cartao" href="#/licao/${atual.id}"><div class="info"><div class="mini">${rotUn(atual.un)} · ${esc(unid(atual.un).t)}</div><div class="t serif">${esc(atual.t)}</div><div class="s">${esc(atual.o)}</div></div><span class="play-redondo">${IC.play}</span></a>
     <div class="rot">Ferramentas</div>
     <div class="ferr"><a href="#/afinador">${IC.afinador}<span>Afinador</span></a><a href="#/metronomo">${IC.metro}<span>Metrônomo</span></a><a href="#/escalas">${IC.escada}<span>Escalas</span></a><a href="#/licoes">${IC.livro}<span>Lições</span></a></div>`,
     { acao: `<a class="ic" href="#/ajustes" aria-label="Ajustes">${IC.ajustes}</a>` });
@@ -544,7 +563,7 @@ function telaInicio() {
 function telaLicoes() {
   tela('Lições', UNIDADES.map(u => {
     const ls = LICOES.filter(l => l.un === u.n), ok = ls.filter(l => db.feito[l.id]).length;
-    return `<div class="rot">Unidade ${u.n} · ${ok}/${ls.length}</div><h3 class="un serif">${esc(u.t)}</h3><p class="muted un-s">${esc(u.s)}</p>
+    return `<div class="rot">${rotUn(u.n)} · ${ok}/${ls.length}</div><h3 class="un serif">${esc(u.t)}</h3><p class="muted un-s">${esc(u.s)}</p>
       ${ls.map(l => `<a class="linha" href="#/licao/${l.id}"><span class="check ${db.feito[l.id] ? 'on' : ''}">${db.feito[l.id] ? IC.ok : ''}</span><div class="info"><div class="t">${esc(l.t)}</div><div class="s">${esc(l.o)}</div></div><span class="azul">${IC.dir}</span></a>`).join('')}`;
   }).join(''));
 }
@@ -554,7 +573,7 @@ function telaLicao(id) {
   const L = licao(id); if (!L) { location.replace('#/licoes'); return; }
   db.ultima = id; salvar(); P.licao = L;
   const i = LICOES.indexOf(L), prox = LICOES[i + 1], ant = LICOES[i - 1], vel = db.vel[L.id] || 100;
-  const t = tela(L.t, `<div class="mini" style="margin-top:2px">Unidade ${L.un} · ${esc(L.o)}</div>
+  const t = tela(L.t, `<div class="mini" style="margin-top:2px">${unid(L.un).pasta ? 'Pasta ' + esc(unid(L.un).t) : 'Unidade ' + L.un} · ${esc(L.o)}</div>
     <p class="dica">${esc(L.d)}</p>
     ${NOVAS[L.id].length ? `<div class="novas"><span>Notas novas</span>${NOVAS[L.id].map((n, k) => `<button class="nova" data-nv="${k}">${esc(nomeNota(n.m))}</button>`).join('')}</div>` : ''}
     <div class="ajuste-som">
@@ -591,22 +610,24 @@ const ESCALAS = {
   la: { t: 'Lá maior', k: 'A', c: [2, 3], m: [69, 71, 73, 74, 76, 78, 80, 81], d: 'Cordas Lá e Mi. De novo o mesmo desenho: 0, 1, 2 colado no 3 (Dó♯–Ré e Sol♯–Lá).' },
 };
 const ESCALA_DA_LICAO = { 'u2-escala': 'la', 'u4-escala': 're', 'u5-escala': 'sol' };
+function escPontos(id) { return ESCALAS[id].m.map(pontoNota); }
 function escalaSVG(id, acesa) {
-  const e = ESCALAS[id], X = [44, 108, 172, 236], Y = [22, 74, 126, 148];
-  let s = `<svg viewBox="0 0 280 222" class="esc-svg" role="img" aria-label="Escala de ${e.t} no braço do violino"><rect x="20" y="6" width="248" height="190" rx="8" fill="#241b12"/><rect x="20" y="6" width="248" height="8" fill="#d9cbb3"/>`;
-  [[74, '1'], [126, '2'], [148, '3']].forEach(([y, n]) => { s += `<line x1="20" x2="268" y1="${y}" y2="${y}" stroke="#4a3a28" stroke-width="2"/><text x="5" y="${y + 4}" font-size="11" fill="#9aa6b8">${n}</text>`; });
-  X.forEach((x, i) => { const usa = e.c.includes(i); s += `<line x1="${x}" x2="${x}" y1="8" y2="196" stroke="${usa ? '#f3d9b0' : '#6b6255'}" stroke-width="${2.4 - i * .4}"/><text x="${x}" y="214" font-size="12" text-anchor="middle" fill="${usa ? '#e0a060' : '#6b778a'}">${CORDA_NOME[i]}</text>`; });
-  e.c.forEach((ci, j) => {
-    const x = X[ci];
-    s += `<line x1="${x + 17}" x2="${x + 17}" y1="${Y[0] + 4}" y2="${Y[1] - 4}" stroke="#5fd39a" stroke-width="2.5"/><line x1="${x + 17}" x2="${x + 17}" y1="${Y[1] + 4}" y2="${Y[2] - 4}" stroke="#5fd39a" stroke-width="2.5"/><line x1="${x + 17}" x2="${x + 17}" y1="${Y[2] + 3}" y2="${Y[3] - 3}" stroke="#ff8a6a" stroke-width="3"/>`;
-    for (let f = 0; f < 4; f++) {
-      const k = j * 4 + f, y = Y[f], on = k === acesa, r = on ? 13 : 11, nm = nomeNota(e.m[k]);
-      s += f === 0
-        ? `<circle class="${on ? 'dot' : ''}" cx="${x}" cy="${y}" r="${r}" fill="${on ? '#e0a060' : '#0e131b'}" stroke="#e0a060" stroke-width="2.4"/><text x="${x}" y="${y + 4}" font-size="11" font-weight="600" text-anchor="middle" fill="${on ? '#1a1208' : '#e0a060'}">0</text>`
-        : `<circle class="${on ? 'dot' : ''}" cx="${x}" cy="${y}" r="${r}" fill="${on ? '#ffb862' : '#e0a060'}"/><text x="${x}" y="${y + 4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#1a1208">${f}</text>`;
-      s += `<text x="${x - 17}" y="${y + 4}" font-size="10.5" text-anchor="end" fill="${on ? '#ffb862' : '#cfc6b6'}">${nm}</text>`;
-    }
+  const e = ESCALAS[id], pts = escPontos(id);
+  let s = `<svg viewBox="570 146 222 82" class="esc-svg" role="img" aria-label="Escala de ${e.t} no braço do violino">${FOTO}`;
+  e.c.forEach(c => { s += `<line x1="570" y1="${sy(c, 570)}" x2="${VB.xn}" y2="${sy(c, VB.xn)}" stroke="${COR_CORDA[c]}" stroke-width="1.4" opacity=".55"/>`; });
+  // tom (verde) e semitom (laranja) entre notas vizinhas da mesma corda
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k], b = pts[k + 1]; if (a.p.c !== b.p.c) continue;
+    const semi = b.m - a.m === 1;
+    s += `<line x1="${Math.min(a.x, VB.xn)}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${semi ? '#ff8a6a' : '#5fd39a'}" stroke-width="${semi ? 3.4 : 2.6}" stroke-linecap="round"/>`;
+  }
+  pts.forEach((pt, k) => { s += marcaDedo(pt, k === acesa ? 'dot' : '', k === acesa ? 7.4 : 5.4); });
+  // nome das notas: corda de cima escreve acima, corda de baixo escreve abaixo
+  pts.forEach((pt, k) => {
+    const cima = pt.p.c === e.c[0], on = k === acesa;
+    s += `<text x="${pt.x}" y="${cima ? pt.y - (k === acesa ? 10 : 8) : pt.y + (k === acesa ? 15.5 : 13.5)}" font-size="7.6" font-weight="600" text-anchor="middle" fill="${on ? '#ffd27a' : '#fff'}" stroke="#14100b" stroke-width="2.2" paint-order="stroke">${nomeNota(pt.m)}</text>`;
   });
+  if (acesa >= 0) { const pt = pts[acesa]; s = s.replace('class="dot"', `class="dot" style="filter:drop-shadow(0 0 3px ${COR_CORDA[pt.p.c]})"`); }
   return s + '</svg>';
 }
 const ESC = { id: 'la', timers: [] };
@@ -631,11 +652,10 @@ function telaEscalas() {
   $$('[data-esc]', t).forEach(b => b.onclick = () => { escParar(); ESC.id = b.dataset.esc; telaEscalas(); });
   $('#esc-tocar', t).onclick = escTocar;
   $('#esc-diag', t).onclick = e => {
-    const svgEl = $('#esc-diag svg'), r = svgEl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 280, y = (e.clientY - r.top) / r.height * 222;
-    const es = ESCALAS[ESC.id], X = [44, 108, 172, 236], Y = [22, 74, 126, 148];
-    let melhor = -1, dist = 22;
-    es.c.forEach((ci, j) => Y.forEach((yy, f) => { const dd = Math.hypot(X[ci] - x, yy - y); if (dd < dist) { dist = dd; melhor = j * 4 + f; } }));
-    if (melhor >= 0) { $('#esc-diag').innerHTML = escalaSVG(ESC.id, melhor); tocarNota(es.m[melhor]); }
+    const svgEl = $('#esc-diag svg'), r = svgEl.getBoundingClientRect(), x = 570 + (e.clientX - r.left) / r.width * 222, y = 146 + (e.clientY - r.top) / r.height * 82;
+    let melhor = -1, dist = 11;
+    escPontos(ESC.id).forEach((pt, k) => { const dd = Math.hypot(pt.x - x, pt.y - y); if (dd < dist) { dist = dd; melhor = k; } });
+    if (melhor >= 0) { $('#esc-diag').innerHTML = escalaSVG(ESC.id, melhor); tocarNota(ESCALAS[ESC.id].m[melhor]); }
   };
 }
 

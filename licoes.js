@@ -8,6 +8,7 @@ const UNIDADES = [
   { n: 3, t: 'Primeiras músicas', s: 'Canções conhecidas em Lá maior.' },
   { n: 4, t: 'A corda Ré', s: 'Ré maior e uma música conhecida em outro tom.' },
   { n: 5, t: 'A corda Sol', s: 'Sol maior, as quatro cordas e os clássicos.' },
+  { n: 'E', t: 'Escalas', pasta: true, s: 'As escalas do volume numa pasta só. Cada uma diz com qual unidade estudar.' },
 ];
 
 const LICOES = [
@@ -50,9 +51,6 @@ const LICOES = [
   { id: 'u2-mi', un: 2, t: 'Corda Mi: Fá♯, Sol♯ e Lá', o: 'Exercício', q: 72, k: 'A', m: '4/4', l: '1/4',
     d: 'Os dedos ficam no mesmo lugar da corda Lá, só que uma corda ao lado.',
     abc: '"A"e f g a | "A"a2 a2 | "E"g f e f | "E"g4 | "A"a g f e | "D"f2 f2 | "E"g f "A"e2 | "A"e4 |]' },
-  { id: 'u2-escala', un: 2, t: 'Escala de Lá maior', o: 'Exercício', q: 69, k: 'A', m: '4/4', l: '1/4',
-    d: 'Suba devagar e escute cada nota. Na descida, deixe os dedos levantarem um de cada vez.',
-    abc: '"A"A B c d | "A"e f g a | "A"a g f e | "D"d c "E"B "A"A | "A"A4 |]' },
 
   /* ---------- Unidade 3 ---------- */
   { id: 'u3-brilha', un: 3, t: 'Brilha, Brilha, Estrelinha', o: 'Melodia tradicional francesa (séc. XVIII)', q: 80, k: 'A', m: '4/4', l: '1/4',
@@ -72,9 +70,6 @@ const LICOES = [
   { id: 'u4-notas', un: 4, t: 'Corda Ré: Mi, Fá♯ e Sol', o: 'Exercício', q: 72, k: 'D', m: '4/4', l: '1/4',
     d: 'Os dedos ficam na mesma posição das cordas Lá e Mi. Só o arco muda de corda.',
     abc: '"D"D E F G | "G"G4 | "D"F E D2 | "A"E4 | "D"D E F G | "G"G F E D | "A"E2 E2 | "D"D4 |]' },
-  { id: 'u4-escala', un: 4, t: 'Escala de Ré maior', o: 'Exercício', q: 69, k: 'D', m: '4/4', l: '1/4',
-    d: 'A escala passa da corda Ré para a corda Lá. A troca acontece entre o Sol (dedo 3) e o Lá solto.',
-    abc: '"D"D E F G | "D"A B "A"c d | "D"d "A"c B A | "G"G "D"F "A"E "D"D | "D"D4 |]' },
   { id: 'u4-maria', un: 4, t: 'Maria em Ré maior', o: 'Canção tradicional norte-americana', q: 88, k: 'D', m: '4/4', l: '1/4',
     d: 'É a mesma música da unidade 3, agora na corda Ré. Os dedos fazem os mesmos movimentos.',
     abc: '"D"F E D E | "D"F F F2 | "A"E E E2 | "D"F A A2 | "D"F E D E | "D"F F F F | "A"E E F E | "D"D4 |]' },
@@ -83,9 +78,6 @@ const LICOES = [
   { id: 'u5-notas', un: 5, t: 'Corda Sol: Lá, Si e Dó', o: 'Exercício', q: 72, k: 'G', m: '4/4', l: '1/4',
     d: 'Na corda Sol o Dó é natural: o dedo 3 fica colado no dedo 2.',
     abc: '"G"G, A, B, C | "G"D2 D2 | "D"A,2 A,2 | "G"G,4 | "G"G, A, B, C | "G"D C B, A, | "D"A,2 A,2 | "G"G,4 |]' },
-  { id: 'u5-escala', un: 5, t: 'Escala de Sol maior', o: 'Exercício', q: 69, k: 'G', m: '4/4', l: '1/4',
-    d: 'Duas cordas: Sol e Ré. Na corda Ré, o Fá é sustenido (dedo 2 colado no 3).',
-    abc: '"G"G, A, B, C | "G"D E "D"F "G"G | "G"G "D"F E D | "C"C "G"B, "D"A, "G"G, | "G"G,4 |]' },
   { id: 'u5-jaco', un: 5, t: 'Irmão Jacó', o: 'Canção tradicional francesa', q: 96, k: 'D', m: '4/4', l: '1/4',
     d: 'No fim, o Lá grave fica na corda Sol, com o dedo 1. Pode tocar também como cânone com o professor.',
     abc: '"D"D E F D | "D"D E F D | "D"F G A2 | "D"F G A2 | "D"A/2B/2 A/2G/2 F D | "D"A/2B/2 A/2G/2 F D | "D"D "A"A, "D"D2 | "D"D "A"A, "D"D2 |]' },
@@ -95,4 +87,15 @@ const LICOES = [
   { id: 'u5-minueto', un: 5, t: 'Minueto em Sol', o: 'Christian Petzold (c. 1725)', q: 96, k: 'G', m: '3/4', l: '1/8',
     d: 'Dança em 3 tempos: o primeiro tempo de cada compasso é o mais forte. O Sol agudo é dedo 2 colado no 1, na corda Mi.',
     abc: '|: "G"d2 G A B c | "G"d2 G2 G2 | "C"e2 c d e f | "G"g2 G2 G2 | "Am"c2 d c B A | "G"B2 c B A G | "D"F2 G A B G | "D"A6 | "G"d2 G A B c | "G"d2 G2 G2 | "C"e2 c d e f | "G"g2 G2 G2 | "Am"c2 d c B A | "G"B2 c B A G | "D"A2 B A G F | "G"G6 :|' },
+
+  /* ---------- Pasta: Escalas ---------- */
+  { id: 'u2-escala', un: 'E', t: 'Escala de Lá maior', o: 'Para estudar junto com a Unidade 2', q: 69, k: 'A', m: '4/4', l: '1/4',
+    d: 'Suba devagar e escute cada nota. Na descida, deixe os dedos levantarem um de cada vez.',
+    abc: '"A"A B c d | "A"e f g a | "A"a g f e | "D"d c "E"B "A"A | "A"A4 |]' },
+  { id: 'u4-escala', un: 'E', t: 'Escala de Ré maior', o: 'Para estudar junto com a Unidade 4', q: 69, k: 'D', m: '4/4', l: '1/4',
+    d: 'A escala passa da corda Ré para a corda Lá. A troca acontece entre o Sol (dedo 3) e o Lá solto.',
+    abc: '"D"D E F G | "D"A B "A"c d | "D"d "A"c B A | "G"G "D"F "A"E "D"D | "D"D4 |]' },
+  { id: 'u5-escala', un: 'E', t: 'Escala de Sol maior', o: 'Para estudar junto com a Unidade 5', q: 69, k: 'G', m: '4/4', l: '1/4',
+    d: 'Duas cordas: Sol e Ré. Na corda Ré, o Fá é sustenido (dedo 2 colado no 3).',
+    abc: '"G"G, A, B, C | "G"D E "D"F "G"G | "G"G "D"F E D | "C"C "G"B, "D"A, "G"G, | "G"G,4 |]' },
 ];
